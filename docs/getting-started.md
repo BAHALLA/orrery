@@ -157,7 +157,9 @@ Orrery, it's the same three variables:
     For Ollama, also add `OLLAMA_API_BASE: http://host.docker.internal:11434` to the
     `orrery-assistant` service's `environment`: Compose doesn't pass it through, and
     `localhost` there is the container. On Linux, add
-    `extra_hosts: ["host.docker.internal:host-gateway"]` to the service too.
+    `extra_hosts: ["host.docker.internal:host-gateway"]` to the service too, and make
+    Ollama listen beyond loopback (`OLLAMA_HOST=0.0.0.0`), with port 11434 firewalled
+    from your network.
 *   **Local development** — add them to the root `.env` (see next section).
 
 !!! info "Planner note for non-Gemini backends"

@@ -133,6 +133,8 @@ auth-required events back to the caller.
 - `effect: acting`: the tool is `@destructive`. It needs L4 and the
   requester-verified confirmation, as ADR-007 planned. Remote agents that act
   are therefore unavailable at the default L2 ceiling, on purpose.
+  *As built:* a Studio run stays at L2. With `ORRERY_STUDIO_ACTING_REMOTES=true`,
+  only its acting remotes are let past it, and the run's owner confirms each call.
 - Every call counts toward AEP-027's per-run tool and delegation budgets.
 
 ## Implementation notes (P0a)

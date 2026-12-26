@@ -41,7 +41,8 @@ SLACK_SIGNING_SECRET=your-signing-secret
 SLACK_APP_TOKEN=xapp-your-app-token    # required for Socket Mode
 ```
 
-Everything else goes in the `.env` at the repository root, which the agents read:
+Other `SLACK_*` settings (such as `SLACK_ADMIN_USERS`) go in that file too. The LLM key
+and the agents' settings go in the `.env` at the repository root:
 
 ```bash
 GOOGLE_API_KEY=your-google-api-key

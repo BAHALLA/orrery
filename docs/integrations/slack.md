@@ -39,8 +39,10 @@ SLACK_SIGNING_SECRET=your-signing-secret
 SLACK_APP_TOKEN=xapp-your-app-token
 ```
 
-   Put the LLM key (`GOOGLE_API_KEY`) and variables such as `DATABASE_URL` and
-   `ORRERY_*` in the `.env` at the repository root; the agents don't read them here.
+   Put the LLM key (`GOOGLE_API_KEY`), `DATABASE_URL` and other `ORRERY_*` variables
+   in the `.env` at the repository root; the agents don't read them here. Export
+   `ORRERY_CONFIRMATION_BACKEND` (and `DATABASE_URL` with it) in the shell instead: the
+   bot reads it before it loads that file.
 
 5. Run:
 
