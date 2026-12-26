@@ -24,7 +24,11 @@ def load_bot_env() -> None:
     must not hide the root file's value.
     """
     for name, value in dotenv_values(".env").items():
-        if value or (value is not None and name.startswith("SLACK_")):
+        if name.upper().startswith("SLACK_"):
+            # Settings ignore case, the environment doesn't: one spelling, so
+            # the root file can't add a second one that wins.
+            os.environ.setdefault(name.upper(), value or "")
+        elif value:
             os.environ.setdefault(name, value)
     load_agent_env()
 

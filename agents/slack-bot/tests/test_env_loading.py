@@ -33,12 +33,16 @@ def test_confirmation_backend_in_dotenv_is_read_at_import(tmp_path: Path, module
     assert "Unknown confirmation backend 'not-a-backend'" in result.stderr
 
 
-def test_blank_lines_in_the_bot_file(tmp_path: Path, monkeypatch):
-    (tmp_path / ".env").write_text("GOOGLE_API_KEY=\nSLACK_ADMIN_USERS=\n")
+@pytest.mark.parametrize(
+    "admins",
+    ["SLACK_ADMIN_USERS=", "SLACK_ADMIN_USERS", "slack_admin_users=", "slack_admin_users=U_BOT"],
+)
+def test_root_file_never_overrides_the_bot_file(tmp_path: Path, monkeypatch, admins: str):
+    (tmp_path / ".env").write_text(f"GOOGLE_API_KEY=\n{admins}\n")
     root_env = tmp_path / "root.env"
     root_env.write_text("GOOGLE_API_KEY=root-key\nSLACK_ADMIN_USERS=U_ROOT\n")
     monkeypatch.chdir(tmp_path)
-    names = ("GOOGLE_API_KEY", "SLACK_ADMIN_USERS")
+    names = ("GOOGLE_API_KEY", "SLACK_ADMIN_USERS", "slack_admin_users")
     clean = {k: v for k, v in os.environ.items() if k not in names}
 
     with (
@@ -49,7 +53,7 @@ def test_blank_lines_in_the_bot_file(tmp_path: Path, monkeypatch):
 
         # An unfilled template line doesn't hide the shared key...
         assert os.environ["GOOGLE_API_KEY"] == "root-key"
-        # ...but "no admins" in the bot's own file stays "no admins".
+        # ...but whatever the bot's own file says about admins stands.
         assert SlackBotConfig().resolve_role("U_ROOT") == "viewer"
 
 
