@@ -76,18 +76,18 @@ This is a **DevOps/SRE agent platform** built on **Google ADK** (Agent Developme
 Detail lives next to the code. These files load when Claude opens a file in that folder with the
 Read tool, not through `cat` or `sed`: **read the folder's `CLAUDE.md` before changing anything there.**
 
-- `core/orrery_core/studio/CLAUDE.md` — Studio and outbound A2A
-- `core/orrery_core/learning/CLAUDE.md` — Learning sandbox
-- `core/orrery_core/serving/CLAUDE.md` — Serving: HTTP, A2A, streaming, sessions, context
+- `core/orrery_core/studio/CLAUDE.md` — Studio and outbound A2A (also for `core/orrery_core/a2a/`)
+- `core/orrery_core/learning/CLAUDE.md` — Learning sandbox (also for `learning_gate.py`)
+- `core/orrery_core/serving/CLAUDE.md` — Serving: HTTP, A2A, streaming, sessions, context (also for `web/` and the Slack/Google Chat bots)
 - `core/orrery_core/security/CLAUDE.md` — Principals and acting as the user
 - `core/orrery_core/plugins/CLAUDE.md` — Plugins: budgets, output cap, content defenses
-- `core/orrery_core/tools/CLAUDE.md` — MCP servers and connection pooling
+- `core/orrery_core/tools/CLAUDE.md` — MCP servers and connection pooling (also for `security/token_exchange.py`)
 - `core/orrery_core/persistence/CLAUDE.md` — Long-term memory
 - `core/orrery_core/observability/CLAUDE.md` — Logging and tracing
 - `core/orrery_core/reliability/CLAUDE.md` — Circuit breaker
 - `core/orrery_core/agent/CLAUDE.md` — Agent factory and models
 - `agents/orrery-assistant/CLAUDE.md` — orrery-assistant
-- `agents/CLAUDE.md` — Specialists and evals
+- `agents/CLAUDE.md` — Specialists, evals and runtime editing (also for `registry.py`, `agent/catalog_store.py`, `serving/catalog_service.py`, `AgentGateway.replace_root_agent()`)
 - `.github/CLAUDE.md` — CI workflows
 - `scripts/demo/CLAUDE.md` — Demo
 
@@ -101,7 +101,7 @@ Rules from those files that hold everywhere:
 - Keep `getattr(tool, "func", tool)` in every gate, so MCP tools (no Python function) stay guarded.
 - `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` stays `false`: spans would export attachments.
 - Never put a supplied URL in a message or log; parse it with `orrery_core.safe_url.split_url`.
-- PII redaction and safety screening edit results in place and return `None`; a returned value ends the after-tool chain.
+- PII redaction and safety screening edit results in place and return `None`, because a returned value ends the after-tool chain. Only a bare `str`/`bytes`, which can't be edited, is replaced by returning it.
 - Uploaded files are never written to disk or stored.
 - A new in-repo specialist needs its `orrery.specialists` entry point and a line in `registry._WORKSPACE_DISTRIBUTIONS`.
 
