@@ -77,6 +77,7 @@ project — the old `deploy/k8s/` manifests have been removed):
 pubsubWorker:
   enabled: true
   serviceAccount:
+    name: orrery-chat-bot   # must match the module's k8s_service_account
     annotations:
       iam.gke.io/gcp-service-account: <gsa_email output>
 
@@ -88,7 +89,8 @@ config:
 Then:
 
 ```bash
-helm upgrade --install orrery deploy/helm/orrery-assistant -f my-values.yaml
+helm upgrade --install orrery deploy/helm/orrery-assistant \
+  -n orrery --create-namespace -f my-values.yaml   # the module's k8s_namespace
 ```
 
 Finally, in the Google Chat API console → Configuration tab, paste the

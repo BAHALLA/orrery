@@ -1,6 +1,6 @@
 # ADR-008: Consuming Remote A2A Agents
 
-**Status:** Proposed
+**Status:** Accepted (implemented for Studio)
 **Date:** 2026-10-24
 **Related:** [ADR-007 A2A exposition](007-a2a-exposition.md), [ADR-006 caller principals](006-caller-principals.md), [AEP-027 run budgets](../enhancements/aep-027-run-budgets.md), [AEP-031 Orrery Studio](../enhancements/aep-031-orrery-studio.md)
 

@@ -51,12 +51,12 @@ All metrics use the `orrery_` namespace prefix following [Prometheus naming conv
 | `orrery_tool_duration_seconds` | Histogram | `agent`, `tool` | Tool execution latency (buckets: 50ms to 60s) |
 | `orrery_tool_errors_total` | Counter | `agent`, `tool`, `error_type` | Errors broken down by exception type; only tools that *raise* (a returned `status: "error"` counts in `orrery_tool_calls_total` only) |
 | `orrery_circuit_breaker_state` | Gauge | `tool` | Circuit breaker state: 0=closed, 1=open, 2=half_open |
-| `orrery_llm_tokens_total` | Counter | `agent`, `direction` | LLM token consumption (input/output) |
+| `orrery_llm_tokens_total` | Counter | `agent`, `direction` | LLM token consumption (input/output). Only populated when `OTEL_TRACING_ENABLED=true`; otherwise it and the `OrreryHighTokenBurn` alert stay silent |
 | `orrery_token_budget_refusals_total` | Counter | `scope` | Model calls refused because a daily token budget (`user` or `global`) was spent |
 | `orrery_token_budget_store_errors_total` | Counter | — | Token budget store calls that failed or timed out; those model calls went ahead unbudgeted |
 | `orrery_token_exchanges_total` | Counter | `outcome` | Round-trips to the identity provider for a per-user token: `issued`, `refused`, `unavailable`, `misconfigured` or `error` |
 | `orrery_llm_failover_total` | Counter | `from_model`, `to_model` | Model calls moved to the next model in `MODEL_FALLBACK_CHAIN` |
-| `orrery_context_cache_events_total` | Counter | `event` | Context cache hits and misses |
+| `orrery_context_cache_events_total` | Counter | `event` | Context cache hits and misses. Nothing shipped records to it; call `track_cache_event()` from your own callback |
 | `orrery_context_compaction_total` | Counter | — | Conversation histories compacted into a summary |
 | `orrery_safety_screen_total` | Counter | `direction`, `source` | Prompt-injection screening engagements |
 | `orrery_attachments_total` | Counter | `kind`, `outcome` | Chat attachments by kind (`image`/`text`/`unknown`) and outcome (`accepted` or a rejection reason) |
@@ -71,7 +71,7 @@ All metrics use the `orrery_` namespace prefix following [Prometheus naming conv
 
 The `status` label on `orrery_tool_calls_total` is restricted to a fixed set — `ok`, `success`, `error`, `confirmation_required` — to prevent [cardinality explosion](https://prometheus.io/docs/practices/naming/#labels); any other value is normalised to `ok`.
 
-Watch `orrery_context_compaction_total` against the cache counter: each compaction rewrites the history and so invalidates the cached prefix. A rising compaction rate alongside a falling cache-hit rate means `ORRERY_COMPACTION_TOKEN_THRESHOLD` is set too low.
+Watch `orrery_context_compaction_total`: each compaction rewrites the history and so invalidates the cached prefix. A steadily rising rate means `ORRERY_COMPACTION_TOKEN_THRESHOLD` is set too low.
 
 `orrery_safety_screen_total` counts the injection screen *engaging*, which is the control working rather than a breach — a direct hit was refused before it cost a token, an indirect one had only the matched span replaced. The `direction` label separates two findings that must not be summed: `direct` (`source="user_message"`) means someone is probing the agent, while `indirect` (`source=<tool>`) means attacker-reachable text is sitting in the monitored infrastructure, which is a finding about *that* system. Indirect hits count **spans**, not events: two injected lines in one payload is a worse finding than one.
 
@@ -170,4 +170,4 @@ All agents get metrics (and tracing, when enabled) automatically through `defaul
 |------------|----------------|---------|
 | CLI / persistent runner | `metrics_plugin.start_server()` | `OTEL_TRACING_ENABLED=true` |
 | Slack / Google Chat bot | Started in FastAPI lifespan on `:9100` | env-driven, per transport |
-| Docker demo | Exposed on `:9100`, scraped by Prometheus | point OTLP at Tempo |
+| Docker demo | Listens on `:9100` inside the compose network; switch the `agents` job in `infra/prometheus.yml` to `orrery-assistant:9100` to scrape it | point OTLP at Tempo |

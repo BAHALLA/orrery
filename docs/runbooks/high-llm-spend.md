@@ -8,6 +8,9 @@
 `orrery_llm_tokens_total` climbing far above baseline. Cost alerts fire, or
 provider quota errors start appearing in tool results.
 
+The metric is only populated when `OTEL_TRACING_ENABLED=true`; without tracing it
+and this alert stay silent, so rely on the provider's own cost alerts.
+
 ## Is this Orrery, or is Orrery telling you the truth?
 
 A major incident *should* cost more — five specialists sweeping a degraded
@@ -37,16 +40,15 @@ curl -s localhost:9100/metrics | grep '^orrery_llm_tokens_total'
 # Is work actually up, or just cost?
 curl -s localhost:9100/metrics | grep '^orrery_tool_calls_total' | sort -t' ' -k2 -rn | head
 
-# Cache and compaction — both reduce input tokens
-curl -s localhost:9100/metrics | grep -E '^orrery_(context_cache_events_total|context_compaction_total)'
+# Compaction reduces input tokens
+curl -s localhost:9100/metrics | grep '^orrery_context_compaction_total'
 ```
 
 **Input tokens up, output flat** — work through these:
 
-- **Cache misses.** A low hit ratio on `orrery_context_cache_events_total`
-  means the cached prefix is being invalidated every turn. Context caching only
-  applies to Gemini models; on another provider the counter stays flat and this
-  is not your cause.
+- **Cache misses.** Compare cached with total input tokens in the provider's
+  usage report; Orrery doesn't record cache hits itself. Its context caching
+  only applies to Gemini models.
 - **Compaction not firing.** A flat `orrery_context_compaction_total` on a
   deployment with long sessions means the transcript is growing unbounded.
   Check `ORRERY_CONTEXT_COMPACTION` is not `false` and that
@@ -57,7 +59,7 @@ curl -s localhost:9100/metrics | grep -E '^orrery_(context_cache_events_total|co
 
 ```bash
 kubectl -n $NS logs -l app.kubernetes.io/name=orrery-assistant --tail=2000 \
-  | jq -r 'select(.message | test("truncat"; "i"))' | tail -20
+  | jq -r 'select(.message | test("capped oversized|run output budget"; "i"))' | tail -20
 ```
 
 **Output tokens up, same tools repeating** — a loop. Go to
@@ -88,14 +90,21 @@ kubectl -n $NS patch cronjob orrery-triage -p '{"spec":{"suspend":true}}'
 kubectl -n $NS set env deploy/orrery-assistant ORRERY_CHAT_RATE_LIMIT=5/minute
 ```
 
-3. **Drop to a cheaper model.** Degrades reasoning quality; acceptable for a
+3. **Set a daily token budget.** Refuses model calls once it is spent; pick a
+   number from your normal daily use.
+
+```bash
+kubectl -n $NS set env deploy/orrery-assistant ORRERY_DAILY_TOKEN_BUDGET_PER_USER=2000000
+```
+
+4. **Drop to a cheaper model.** Degrades reasoning quality; acceptable for a
    few hours.
 
 ```bash
 kubectl -n $NS set env deploy/orrery-assistant MODEL_NAME=gemini-3.1-flash-lite
 ```
 
-4. **Read-only.** Stops remediation loops outright while keeping diagnosis.
+5. **Read-only.** Stops remediation loops outright while keeping diagnosis.
 
 ```bash
 kubectl -n $NS set env deploy/orrery-assistant ORRERY_AUTONOMY_LEVEL=L2
@@ -118,8 +127,9 @@ Above roughly **$100 in 15 minutes**, apply step 1 and
 
 - Narrow the offending tool's default result size at the source — a smaller
   default beats a truncation note the model has to work around.
-- [AEP-015](../enhancements/aep-015-cost-observability.md) adds per-tenant
-  budgets and is the real answer to "who is spending this".
+- Keep daily token budgets on (`ORRERY_DAILY_TOKEN_BUDGET_PER_USER`,
+  `ORRERY_DAILY_TOKEN_BUDGET`). Cost per tenant is still a proposal
+  ([AEP-015](../enhancements/aep-015-cost-observability.md)).
 - If cache hit ratio is chronically low, the instruction or tool set is
   changing every turn; stabilise the prefix.
 

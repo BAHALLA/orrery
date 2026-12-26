@@ -101,8 +101,6 @@ kubectl -n $NS rollout undo deploy/orrery-assistant
 
 - Tighten the tool's input schema or description so the bad call is impossible
   to phrase.
-- Add the backend's own health signal to the readiness probe, so Orrery reports
-  *not ready* instead of serving degraded answers.
 - If a tool is chronically flaky and non-essential, consider excluding it from
   the triage sweep so it stops polluting verdicts.
 

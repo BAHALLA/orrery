@@ -297,7 +297,7 @@ every P0a spec still validates and runs the same way.
 The `pattern` values are `pipeline`, `router`, `critic_loop`,
 `fan_out_fan_in`, `supervisor`, `debate`, `map_reduce` and
 `plan_and_execute`; a spec whose edges do not fit its pattern is refused
-(`pattern_mismatch`: a `pipeline` has no labels, fan-out or loops, a
+(`pattern_mismatch`: a `pipeline` has no labels (except a human approval's), fan-out or loops, a
 `critic_loop` needs a loop, a `router` a `when` edge, `fan_out_fan_in` and
 `map_reduce` a parallel node and its join, `supervisor` a supervisor,
 `debate` parallel speakers or a loop). `handoff` and the `remote_a2a` node
@@ -354,8 +354,8 @@ not be followed by a `router` (its edges already route).
 
 ### Human approval
 
-A `human_approval` node is one of the two places a run waits for a person (the
-other is a remote's question, above). The design is deliberately narrow:
+A `human_approval` node is one of three places a run waits for a person (the
+others are a remote's question and an acting remote's confirmation). The design is deliberately narrow:
 
 - **Only the run's owner decides**, through
   `POST /studio/runs/{id}/approvals/{approval_id}`. Nothing a model writes,
@@ -417,7 +417,8 @@ never sees the session, earlier nodes or earlier tool results. Each call:
 
 `status` is `success`, `input_required` (with the remote's `task_id`,
 `context_id` and question as `reply`, and a message that a person must
-answer; in a Studio run the person is asked first, below) or
+answer; in a Studio run the person is asked first, below), `in_progress` (the
+remote is still `working` or `submitted`; nothing polls it) or
 `error` with an `error_type`: `card_refused`, `remote_error`, `reply_refused`,
 `remote_task_<state>` (the task ended `failed`, `canceled`, `rejected`…),
 `timeout`, `invalid_request` or `misconfigured`. Only text parts come back;
@@ -540,7 +541,7 @@ limited to 30 a minute per person, and `?resolve=true` on the registry to 6 a mi
 `capabilities` says what this server runs, so a console offers only that:
 
 ```json
-{"node_kinds": ["llm_agent", "router", "parallel", "join", "supervisor"],
+{"node_kinds": ["llm_agent", "router", "parallel", "join", "supervisor", "human_approval"],
  "unsupported_node_kinds": {"remote_a2a": "P1; …"},
  "patterns": ["pipeline", "fan_out_fan_in", "router", "supervisor", "critic_loop",
               "debate", "map_reduce", "plan_and_execute"],
@@ -548,7 +549,8 @@ limited to 30 a minute per person, and `?resolve=true` on the registry to 6 a mi
  "routing": true, "loops": true, "parallel": true, "supervisor": true,
  "edge_screen": true, "per_node_models": true,
  "models": ["anthropic/claude-sonnet-4-5", "gemini-2.5-flash"],
- "human_approval": true, "approval_timeout_s": 900, "stored_compositions": true,
+ "human_approval": true, "approval_timeout_s": 900, "acting_remotes": false,
+ "stored_compositions": true, "registry_editing": false,
  "limits": {"max_nodes": 30, "max_parallel_branches": 6, "max_supervisor_depth": 3,
             "max_loop_iterations": 5, "max_loop_depth": 2, "max_input_chars": 8192}}
 ```
@@ -608,7 +610,7 @@ Every event has `type`, `seq` (1, 2, … within the run), `run_id` and `ts`
 | `loop.iteration` | `edge` (`"critic->writer"`), `from_node`, `to_node`, `iteration` (1…cap), `cap`, `stopped` (true at the cap: the edge is not taken) |
 | `mcp.call` | `node_id`, `entry`, `tool`, `classification`, `outcome` (`success` · `failure` · `refused`), `status`, `elapsed_ms` |
 | `a2a.message` | `node_id`, `remote`, `skill`, `direction` (`outbound` · `inbound`), `method`, `task_id`, `context_id`, `task_state`, `states` (each state seen), `parts` `[{kind, size}]`, `elapsed_ms`, `status`, `card_digest`, `content`? |
-| `approval.requested` | `node_id`, `approval_id`, `kind` (`approval` · `input`), `prompt`, `remote` (for an `input`: `<entry>.<skill>`), `digest`, `size`, `expires_at`, `content`? |
+| `approval.requested` | `node_id`, `approval_id`, `kind` (`approval` · `input` · `action`), `prompt`, `remote` (for an `input` or `action`: `<entry>.<skill>`), `digest`, `size`, `expires_at`, `content`? |
 | `approval.decided` | `node_id`, `approval_id`, `kind`, `decision` (`approved` · `rejected` · `expired` · `cancelled`), `waited_ms`, `content`? (the comment) |
 | `budget.hit` | `budget` (`max_tokens` · `max_tool_calls` · `max_delegations` · `max_remote_calls` · `timeout_s`), `limit`, `used` |
 | `run.end` | `outcome` (`succeeded` · `failed` · `cancelled` · `budget_exhausted` · `rejected`), `error`, `totals` `{tokens, tokens_by_model, tool_calls, delegations, remote_calls, wall_ms}`, `dropped_events`, `content`? |
@@ -714,14 +716,16 @@ pattern gallery one click away.
   nothing is gated: every kind and pattern can be used, and the server's 422
   decides. *Remote agent* is
   a shorthand: it adds an `llm_agent` with one `a2a:` tool, which is all the
-  spec has for it. On screens narrower than 1280px the palette is a rail of
+  spec has for it. When the Studio itself is narrower than 1152px, the palette is a rail of
   icons (each keeps its name and blurb for screen readers and as a tooltip).
 - **Edges.** Drag from a node's right handle to another node's left handle.
   Delete or Backspace removes the selected nodes or edges. An edge out of a
   human approval takes the first free label (*approved*, then *rejected*), and
-  one back to an earlier node starts as a loop capped at 2; the edge's
-  inspector swaps the two labels.
-- **Inspector.** Edit a node's id (edges follow a rename), description,
+  one back to an earlier node starts as a loop capped at 2; the approval
+  node's inspector swaps the two labels.
+- **Inspector.** With no node selected, it edits the composition's name and
+  description; its pattern and budgets are under **Advanced**, which opens by
+  itself over a problem. With one selected, edit a node's id (edges follow a rename), description,
   instruction and tools. Tools are picked from the registry: MCP tools, remote
   skills and catalogue tools. Anything not classified read-only is shown but
   cannot be added, since runs are L2. The model field lists the server's
@@ -801,16 +805,16 @@ the event stream:
   going that you only watch from here (on another replica) stays on show,
   labelled with its composition's name, and marks no node of the new canvas.
 
-**A2A.** For each remote call in the run: the request (method, parts and
+**Connections: Remote agents (A2A).** For each remote call in the run: the request (method, parts and
 sizes), the task's states (`submitted → working → completed`, or where it
 stopped), and the reply. With content capture on, the reply event arrives when
-the tool call returns, so other events can come in between; the tab pairs each
+the tool call returns, so other events can come in between; the view pairs each
 reply with the oldest open request from the same node to the same skill. Below
 that, each registered remote: its card's skills (those the registry allows, and
 those it does not), the pinned digest and how it was pinned, and any card
 error. *Fetch cards* calls `GET /studio/registry?resolve=true`.
 
-**MCP.** Each registry server, its transport and network, and its tools with
+**Connections: MCP servers.** Each registry server, its transport and network, and its tools with
 their classification, and the MCP calls made in the run. There is no try-it
 call yet.
 

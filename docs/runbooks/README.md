@@ -51,7 +51,8 @@ system working. Every runbook here starts by separating those two cases, and
 that separation is usually the whole job.
 
 **Read-only first.** Orrery's own safety model is built on the principle that
-unattended processes do not mutate: scheduled sweeps run at autonomy level L2,
+unattended processes do not mutate: pin scheduled sweeps to L2
+(`ORRERY_AUTONOMY_LEVEL=L2`; it is not the default),
 and guarded tools need a human approval tied to the person who asked. Extend
 the same courtesy to the platform — prefer a reversible mitigation, and never
 experiment on production to satisfy curiosity about a root cause. The

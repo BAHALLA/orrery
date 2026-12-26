@@ -23,7 +23,8 @@ uv run pytest agents/kafka-health/tests/ -m eval     # one agent
 that's `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` + `GOOGLE_CLOUD_PROJECT` and working
 [ADC](https://cloud.google.com/docs/authentication/application-default-credentials);
 with the Gemini API it's `GOOGLE_API_KEY`. Without any, the eval **skips** (it
-does not fail), so `make test` stays credential-free.
+does not fail), so `make test` stays credential-free. The specialist evals detect
+only these Google credentials: with another provider's key alone, they skip.
 
 ---
 
@@ -33,7 +34,7 @@ Each scenario asserts one metric:
 
 | Metric | Threshold | Meaning |
 |--------|-----------|---------|
-| `tool_trajectory_avg_score` | **1.0** | The tools the agent called (name **and** arguments, in order) must match the expected trajectory exactly. |
+| `tool_trajectory_avg_score` | **1.0** | The expected tools must be called with the expected arguments, in order. Kafka, Docker and observability require an exact match; Kubernetes and Elasticsearch (`IN_ORDER`) tolerate extra calls. |
 
 The reference text answer in each scenario is documentation only — it is **not**
 scored, so it doesn't have to match word-for-word. Only the tool trajectory
@@ -81,7 +82,7 @@ with (
 
 ## The one rule that keeps evals green
 
-Exact-trajectory matching is strict, so a scenario only passes if the agent
+Trajectory matching is strict, so a scenario only passes if the agent
 behaves **deterministically**. Two things make that true:
 
 1. **Mock *every* client the agent exposes — not just the obvious one.** Most

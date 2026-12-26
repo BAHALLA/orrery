@@ -8,7 +8,7 @@ Common errors across every surface, with pointers to the deeper fix. If the symp
 The HTTP front door (`orrery_core.serving.server`) requires a valid JWT bearer token whenever `AUTH_ENABLED=true`. Common causes:
 
 - **No Authorization header.** Send `Authorization: Bearer <jwt>`. `/healthz` and `/readyz` are intentionally exempt.
-- **Audience / issuer mismatch.** The token's `aud` and `iss` claims must match `JWT_AUDIENCE` / `JWT_ISSUER` byte-for-byte. The server returns a generic 401 to avoid leaking which check failed — set `LOG_LEVEL=DEBUG` to see the underlying PyJWT message.
+- **Audience / issuer mismatch.** The token's `aud` and `iss` claims must match `JWT_AUDIENCE` / `JWT_ISSUER` byte-for-byte. The server returns a generic 401 to avoid leaking which check failed — look for `JWT verification failed` in the logs.
 - **Wrong token type.** With `JWT_REQUIRED_TYP` set, a token with another `typ` header gets the same 401, logged at INFO as `header typ`. It applies to every client on the console's routes. A local Keycloak from before the bundled realm set `at+jwt` needs `make reset`.
 - **Token expired.** `exp` is mandatory; the default clock-skew leeway is 30s. NTP-drift is the right fix, not raising `JWT_LEEWAY_SECONDS`.
 - **Stale JWKS cache (RS256).** Public keys are cached for 10 minutes per pod. If the IdP just rotated, restart the pod or wait for the next refresh.
@@ -34,7 +34,7 @@ Three things to check, in order:
 
 1. The `JWT_ROLE_CLAIM` env var matches the claim your IdP actually puts roles in (Auth0 typically namespaces it as `https://YOUR_API/roles`).
 2. The role value is one of `admin` / `operator` / `viewer`, or an alias: `orrery-admin`, `orrery_admin`, `orrery-operator`, `orrery_operator` (case-insensitive). The HTTP front door accepts no other names, so map your IdP's role to one of these in the IdP (a role mapper or claim rule). `extract_role(admin_values=…, operator_values=…)` takes custom names only in your own integration code. (`RolePolicy` is unrelated: it maps *tools* to minimum roles.)
-3. The HTTP front door re-stamps `_auth` on every `POST /chat`, and `AuthPlugin.before_agent_callback` re-applies `set_user_role` on every turn — so the role tracks the verified token live. If you're not going through `/chat` (e.g. you're inside the Slack or Google Chat handler), the role is whatever the transport set at session creation; restart the thread to pick up env-var changes.
+3. The HTTP front door re-stamps `_auth` on every `POST /chat`, and `AuthPlugin.before_agent_callback` re-applies `set_user_role` on every turn — so the role tracks the verified token live. If you're not going through `/chat` (e.g. you're inside the Slack or Google Chat handler), the bot sets the role on every message from the lists it read at startup; restart the bot to pick up env-var changes.
 
 ### `401 Unauthorized: Invalid ID token` (Google Chat)
 - `GOOGLE_CHAT_AUDIENCE` must match the HTTP endpoint URL **byte-for-byte**, including the trailing slash. Google signs the JWT audience with the exact string you paste in the Chat API Configuration tab.
@@ -56,7 +56,7 @@ For HTTP-endpoint Chat apps, the audience is **always** the endpoint URL, never 
 You forgot the `_role_set_by_server: true` lock flag. Without it, `ensure_default_role()` resets `user_role` back to `viewer` on every turn. Full walk-through: [Testing RBAC across surfaces](rbac-testing.md#testing-in-adk-web-adk-web).
 
 ### "I changed `SLACK_ADMIN_USERS` / `GOOGLE_CHAT_ADMIN_EMAILS` but I'm still viewer"
-The role is resolved **once per thread**, at session creation. Start a new thread — the existing one has the old role baked in.
+The lists are read at startup. Restart the bot; the new role applies on the next message, in existing threads too.
 
 ### "Access denied — but I expected a confirmation prompt"
 RBAC runs **before** the confirmation gate by design ([ADR-001 § Plugin execution order](adr/001-rbac.md#plugin-execution-order)). Escalate the user's role first.
@@ -77,7 +77,7 @@ If you're using AI Studio instead, set `GOOGLE_GENAI_USE_ENTERPRISE=FALSE` and `
 Hot loop in the remediation subgraph? Check `MAX_REMEDIATION_ITERATIONS` (defaults to 3), enforced by `verify_route` in `agents/orrery-assistant/orrery_assistant/remediation.py`. For Gemini, enable context caching ([`CONTEXT_CACHE_MIN_LENGTH`](config/general.md#context-caching)) — it reduces input tokens per call dramatically for tool-heavy agents.
 
 ### LLM costs spike unexpectedly
-Check the `orrery_llm_tokens_total` Prometheus counter and the cache hit rate. Common cause: caching is disabled (Gemini-only feature) or `CONTEXT_CACHE_MIN_LENGTH` is set too high to ever trigger. See [Deployment → LLM costs](deployment.md#llm-costs-spike-unexpectedly).
+Check the `orrery_llm_tokens_total` Prometheus counter (only populated when `OTEL_TRACING_ENABLED=true`). Common cause: caching is disabled (Gemini-only feature) or `CONTEXT_CACHE_MIN_LENGTH` is set too high to ever trigger. See [Deployment → LLM costs](deployment.md#llm-costs-spike-unexpectedly).
 
 ---
 
@@ -102,7 +102,7 @@ Usually one of:
 - Auth on with no `JWT_SECRET` / `JWT_JWKS_URL` — see [above](#jwt_secret-is-required-when-jwt_algorithmhs256-at-startup).
 - `Auth is on without JWT_AUDIENCE and JWT_ISSUER`: set what it names. They bind a token to this service and its provider.
 - `JWT_JWKS_URL must be https`: use https, or set `JWT_JWKS_ALLOW_INSECURE_HTTP=true` on a network you trust.
-- `DATABASE_URL` points to a host the pod can't reach. Test from a debug pod: `kubectl run -it --rm psql --image=postgres:16 -- psql $DATABASE_URL`.
+- `DATABASE_URL` points to a host the pod can't reach. Test from a debug pod: `kubectl run -it --rm psql --image=postgres:16 -- psql "${DATABASE_URL/+asyncpg/}"`, with `DATABASE_URL` set in your local shell (`psql` rejects the `+asyncpg` part).
 - Missing Postgres driver — rebuild the image with `uv sync --extra postgres` (the provided `Dockerfile` does this by default).
 
 A missing `GOOGLE_API_KEY` / `ANTHROPIC_API_KEY` does **not** crash the pod or fail readiness: `/readyz` checks only the session database. The process starts, and every chat turn fails on the model call. The console's **Check my environment** button reports it.

@@ -48,8 +48,10 @@ deployed (or run the `psql` checks from any pod that can reach it).
 ```bash
 kubectl -n $NS get pods -l app.kubernetes.io/name=postgresql
 kubectl -n $NS run pgcheck --rm -it --restart=Never --image=postgres:16-alpine -- \
-  psql "$DATABASE_URL" -c 'select 1'
+  psql "${DATABASE_URL/+asyncpg/}" -c 'select 1'
 ```
+
+`DATABASE_URL` must be set in your local shell; `psql` rejects its `+asyncpg` part.
 
 Work through the four usual causes in this order — they are ordered by how
 often they are the answer:

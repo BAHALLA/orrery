@@ -9,7 +9,8 @@ Namespace: {{ .Release.Namespace }}
 2. Tail logs:
    kubectl -n {{ .Release.Namespace }} logs -l app.kubernetes.io/name={{ include "orrery-assistant.name" . }} -f
 
-3. Port-forward the ADK web UI:
+3. Port-forward the API and web console (the console needs
+   ORRERY_WEB_CONSOLE_ENABLED=true in `config`):
    kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "orrery-assistant.fullname" . }} 8000:{{ .Values.service.httpPort }}
 
 {{- if not .Values.existingSecret }}

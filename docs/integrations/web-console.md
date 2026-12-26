@@ -130,7 +130,6 @@ optional server variables, served with the SSO settings in `/console-config.js`
 | `ORRERY_CONSOLE_TITLE` | `Orrery Console` | Name in the sidebar, sign-in page and browser tab. Printable text, at most 60 characters. |
 | `ORRERY_CONSOLE_ENVIRONMENT` | — | `production`, `staging`, `demo` or `lab`. Shown as a badge (red for production), first in the tab title (`PRODUCTION · …`) and on the approval card, whose button reads **Approve on PRODUCTION**. Anything but production also gets a one-line banner. |
 | `ORRERY_CONSOLE_ACCENT` | `indigo` | Accent colour: `indigo`, `blue`, `teal`, `emerald`, `amber`, `orange`, `red`, `rose`, `violet` or `slate`. |
-
 | `ORRERY_CONSOLE_ACCESS_DENIED_URL` | — | Where a signed-in person refused by `ORRERY_REQUIRED_ROLES` is sent. An `https` URL with a host and no credentials, at most 2048 characters. The console shows "You don't have access to this deployment" with a link there and a **Sign out** button. |
 
 An invalid value stops startup rather than rendering a console that misleads.
@@ -202,7 +201,7 @@ each one's own tool calls as they start and finish, with durations and outcome:
 *inside* a specialist, which the Runner's own event stream cannot show. The
 answer then streams in as the model writes it. When the turn ends, the trace
 folds into a one-line summary ("Kafka, Kubernetes · 4 tool calls · 7.2s") that
-expands on click.
+expands on click. A trace with a refused call stays open.
 
 The trace carries **names and outcomes only**. Tool arguments and results are
 never streamed to the browser: they are attacker-reachable text and can hold
@@ -229,10 +228,12 @@ documents, because they are reports with tables and code. On narrow screens the
 history becomes a slide-out menu and the inspector a drawer, so the console
 works on a phone. A light / system / dark switch sits in the sidebar footer and
 is remembered per browser. `/` focuses the composer, and `Esc` closes an open
-menu or drawer.
+menu or drawer. `Ctrl/Cmd+B` folds the sidebar on wide screens.
 
-A new conversation opens on a few starting questions, one per specialist, plus
-a full health sweep.
+A new conversation opens on a few starting questions for the enabled specialists
+among Kafka, Kubernetes, Elasticsearch and observability, plus a full health
+sweep. `ORRERY_CONSOLE_MISSION_FILE` replaces both with a lab's brief
+([settings](../config/general.md)).
 
 A failed turn offers **Retry**, which replays the same message without
 duplicating it in the transcript. A rate-limited turn says so, with the wait.

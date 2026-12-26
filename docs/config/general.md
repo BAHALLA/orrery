@@ -39,7 +39,7 @@ both are set, `GOOGLE_GENAI_USE_ENTERPRISE` wins, as it does in google-genai.
 
 ```env
 MODEL_PROVIDER=anthropic
-MODEL_NAME=anthropic/claude-sonnet-4-20250514
+MODEL_NAME=anthropic/claude-sonnet-5-6
 ANTHROPIC_API_KEY=sk-ant-api03-...
 ```
 </details>
@@ -192,7 +192,7 @@ Context caching reduces token usage and latency by caching static system instruc
 
 Context caching is enabled by default in the `orrery-assistant` agent. You can tune the values via environment variables or disable it by not passing a `context_cache_config` to `run_persistent()`.
 
-Cache hit/miss events are exposed as the `orrery_context_cache_events_total` Prometheus counter on the `/metrics` endpoint.
+The `orrery_context_cache_events_total` counter is defined, but nothing shipped records to it; call `track_cache_event()` from your own callback to use it.
 
 ---
 

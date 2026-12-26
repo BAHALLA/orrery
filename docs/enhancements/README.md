@@ -30,7 +30,7 @@ enterprise-grade requirements for autonomous DevOps systems.
 | <span class="badge badge--blue">P2</span> | [AEP-028](aep-028-plan-approval.md) | Plan-Level Approval for Multi-Step Changes | <span class="badge badge--amber">proposed</span> | Medium | Medium-High |
 | <span class="badge badge--blue">P2</span> | [AEP-029](aep-029-answer-feedback.md) | User Feedback on Answers | <span class="badge badge--amber">proposed</span> | Medium | Medium-High |
 | <span class="badge badge--blue">P2</span> | [AEP-030](aep-030-chat-attachments.md) | Chat Attachments, Processed and Never Stored | <span class="badge badge--green">completed</span> | Medium | Medium-High |
-| <span class="badge badge--blue">P2</span> | [AEP-031](aep-031-orrery-studio.md) | Orrery Studio: Composing Agents, A2A and MCP on a Canvas | <span class="badge badge--amber">proposed</span> ([ADR-008](../adr/008-consuming-remote-a2a-agents.md)) | High | High |
+| <span class="badge badge--blue">P2</span> | [AEP-031](aep-031-orrery-studio.md) | Orrery Studio: Composing Agents, A2A and MCP on a Canvas | <span class="badge badge--amber">in-progress</span> ([ADR-008](../adr/008-consuming-remote-a2a-agents.md)) | High | High |
 | <span class="badge badge--blue">P2</span> | [AEP-026](aep-026-experience-capture-rex.md) | Experience Capture & REX Generation | <span class="badge badge--amber">proposed</span> | Medium-High | Medium-High |
 | <span class="badge badge--blue">P2</span> | [AEP-005](aep-005-a2a-protocol.md) | Agent-to-Agent (A2A) Protocol Support | <span class="badge badge--amber">in-progress</span> ([ADR-007](../adr/007-a2a-exposition.md)) | High | High |
 | <span class="badge badge--blue">P2</span> | [AEP-006](aep-006-artifacts.md) | Artifact Management for Reports & Logs | <span class="badge badge--amber">proposed</span> | Low | Medium |
@@ -40,6 +40,7 @@ enterprise-grade requirements for autonomous DevOps systems.
 | <span class="badge badge--blue">P2</span> | [AEP-019](aep-019-web-console.md) | Web Console for Onboarding & Operator Usage | <span class="badge badge--green">completed</span> | High | Medium-High |
 | <span class="badge badge--grey">P3</span> | [AEP-012](aep-012-custom-agents.md) | Custom Agent Classes for DevOps Patterns | <span class="badge badge--amber">proposed</span> | Medium | Medium |
 | <span class="badge badge--grey">P3</span> | [AEP-032](aep-032-learning-sandbox.md) | Learning Sandbox Mode for Practice Labs | <span class="badge badge--amber">in-progress</span> | Medium | Medium |
+| <span class="badge badge--grey">P3</span> | [AEP-033](aep-033-studio-replay.md) | Studio Replay: A Recorded Run for Anonymous Visitors | <span class="badge badge--amber">proposed</span> | Medium | Medium |
 | <span class="badge badge--red">P0</span> | [AEP-018](aep-018-pubsub-idempotency-hpa.md) | Pub/Sub Worker Idempotency & Backlog-Based HPA | <span class="badge badge--green">completed</span> | Medium | High |
 
 ## How to Read These Proposals
@@ -88,7 +89,7 @@ make agents truly autonomous and operable in production:
 Cross-platform agent communication, artifact management, streaming,
 tool organization, and load/chaos coverage:
 
-- **AEP-005**: A2A protocol for cross-platform agent communication — inbound exposition of the coordinator shipped ([ADR-007](../adr/007-a2a-exposition.md)); consuming remote agents is not built
+- **AEP-005**: A2A protocol for cross-platform agent communication — inbound exposition of the coordinator shipped ([ADR-007](../adr/007-a2a-exposition.md)); remote agents are consumed from Studio compositions ([ADR-008](../adr/008-consuming-remote-a2a-agents.md))
 - **AEP-006**: Artifact storage for incident reports and triage snapshots
 - **AEP-008**: Skills-based tool grouping for cleaner agent composition
 - **AEP-009**: Streaming responses for real-time agent output — SSE turns and live tool progress shipped on the console, Slack and Google Chat; provider token streaming still to check

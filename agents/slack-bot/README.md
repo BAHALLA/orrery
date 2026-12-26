@@ -20,27 +20,30 @@ Guarded tools → Block Kit buttons [Approve] [Deny]
 
 ## Setup
 
-For quick setup using the app manifest, see the [Slack integration guide](../integrations/slack.md).
+For quick setup using the app manifest, see the [Slack integration guide](../../docs/integrations/slack.md).
 
 ### Manual setup (if not using manifest)
 
 1. Create a Slack app at [api.slack.com/apps](https://api.slack.com/apps)
 2. Enable **Socket Mode** → generate App-Level Token (scope: `connections:write`)
-3. Add bot scopes: `chat:write`, `channels:history`, `groups:history`, `im:history`, `app_mentions:read` (plus `users:read` and `users:read.email` if you enable [impersonation](../integrations/slack.md#acting-as-the-user))
+3. Add bot scopes: `chat:write`, `channels:history`, `groups:history`, `im:history`, `app_mentions:read` (plus `users:read` and `users:read.email` if you enable [impersonation](../../docs/integrations/slack.md#acting-as-the-user))
 4. Subscribe to events: `message.channels`, `message.groups`, `message.im`, `app_mention`
 5. Enable **Interactivity**
 6. Install to workspace
 
 ### Environment
 
-```bash
-cp .env.example .env
-```
+Create `agents/slack-bot/.env`:
 
 ```bash
 SLACK_BOT_TOKEN=xoxb-your-bot-token
 SLACK_SIGNING_SECRET=your-signing-secret
 SLACK_APP_TOKEN=xapp-your-app-token    # required for Socket Mode
+```
+
+Everything else goes in the `.env` at the repository root, which the agents read:
+
+```bash
 GOOGLE_API_KEY=your-google-api-key
 KAFKA_BOOTSTRAP_SERVERS=localhost:9092
 PROMETHEUS_URL=http://localhost:9090
