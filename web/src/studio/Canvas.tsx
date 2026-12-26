@@ -3,17 +3,17 @@ import {
   Background,
   BackgroundVariant,
   Controls,
+  EdgeChangeset,
   MiniMap,
+  NodeChangeset,
   ReactFlow,
-  applyEdgeChanges,
-  applyNodeChanges,
+  useNodesStore,
   useReactFlow,
-  useStore,
+  useShallow,
   useUpdateNodeInternals,
+  useViewportStore,
   type Connection,
-  type EdgeChange,
-  type NodeChange,
-  type ReactFlowState,
+  type NodesStore,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "./studio.css";
@@ -68,7 +68,7 @@ interface Props {
  * rest), never above 1. FIT is React Flow's own fit (the controls' button);
  * FIT_TO is the Studio's, which also keeps the first rank in view.
  */
-const FIT = { padding: 0.15, minZoom: 0.75, maxZoom: 1 };
+const FIT = { padding: "6.5%", minZoom: 0.75, maxZoom: 1 } as const;
 const FIT_TO = { pad: 32, minZoom: 0.75, maxZoom: 1 };
 
 const ariaLabels = {
@@ -134,7 +134,7 @@ export function Canvas({
   const vertical = graph.direction === "TB";
 
   // React Flow measures its pane; a canvas taller than wide lays out top to bottom.
-  const tall = useStore((s) => (s.width && s.height ? s.height > s.width : null));
+  const tall = useViewportStore((s) => (s.width && s.height ? s.height > s.width : null));
   useSettledDirection(tall, onDirection);
 
   // A new direction moves every node's handles (top/bottom ↔ left/right).
@@ -158,8 +158,8 @@ export function Canvas({
   //
   // The view then stays fitted while the pane changes size (the undo banner
   // a load brings, a window resize) until the person pans or zooms.
-  const measured = useStore(allMeasured);
-  const pane = useStore((s) => ({ width: s.width, height: s.height }), shallowSize);
+  const measured = useNodesStore(allMeasured);
+  const pane = useViewportStore(useShallow((s) => ({ width: s.width, height: s.height })));
   const fitted = useRef({ signal: 0, pane: "" });
   const userMoved = useRef(false);
   const markUserMoved = useCallback(() => {
@@ -239,20 +239,23 @@ export function Canvas({
   }, [graph.edges, issues, run]);
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<StudioNode>[]) => {
-      const removed = changes.flatMap((c) => (c.type === "remove" ? [c.id] : []));
-      for (const c of changes) {
-        if (c.type === "select" && c.selected) onSelect(c.id);
-        if (c.type === "select" && !c.selected && c.id === selectedId) onSelect(null);
+    (changes: NodeChangeset<StudioNode>) => {
+      const removed = changes.getByType("remove").map((c) => c.id);
+      for (const c of changes.getByType("select")) {
+        if (c.selected) onSelect(c.id);
+        else if (c.id === selectedId) onSelect(null);
       }
-      const rest = changes.filter((c) => c.type === "position" || c.type === "dimensions");
-      if (!removed.length && !rest.length) return;
+      const moves = changes.getByType("position");
+      const sizes = changes.getByType("dimensions");
+      if (!removed.length && !moves.length && !sizes.length) return;
+      // Its own set: selection and removal are handled here, not by React Flow.
+      const rest = new NodeChangeset<StudioNode>([...moves, ...sizes]);
       // A position change is a drag or an arrow key: the graph is placed by
       // hand from then on. A dimensions change is only React Flow measuring.
-      const byHand = rest.some((c) => c.type === "position");
+      const byHand = moves.length > 0;
       onGraph((g) => {
-        const nodes = rest.length ? applyNodeChanges(rest, g.nodes) : g.nodes;
-        const moved = byHand ? moveNodes(g, nodes) : rest.length ? { ...g, nodes } : g;
+        const nodes = rest.isEmpty() ? g.nodes : rest.applyTo(g.nodes);
+        const moved = byHand ? moveNodes(g, nodes) : rest.isEmpty() ? g : { ...g, nodes };
         return removed.length ? removeNodes(moved, removed) : moved;
       });
       if (selectedId && removed.includes(selectedId)) onSelect(null);
@@ -262,11 +265,11 @@ export function Canvas({
   );
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<StudioEdge>[]) => {
-      const removed = changes.flatMap((c) => (c.type === "remove" ? [c.id] : []));
-      const select = changes.filter((c) => c.type === "select");
+    (changes: EdgeChangeset<StudioEdge>) => {
+      const removed = changes.getByType("remove").map((c) => c.id);
+      const select = new EdgeChangeset<StudioEdge>(changes.getByType("select"));
       onGraph((g) => {
-        const next = select.length ? { ...g, edges: applyEdgeChanges(select, g.edges) } : g;
+        const next = select.isEmpty() ? g : { ...g, edges: select.applyTo(g.edges) };
         return removed.length ? removeEdges(next, removed) : next;
       });
     },
@@ -322,6 +325,7 @@ export function Canvas({
         deleteKeyCode={editable ? ["Backspace", "Delete"] : null}
         ariaLabelConfig={ariaLabels}
         fitViewOptions={FIT}
+        elevateEdgesOnSelect={false}
         // A pan or zoom by the person (an event; a fit has none) ends auto-fitting.
         onMoveStart={(event) => {
           if (event) userMoved.current = true;
@@ -363,19 +367,12 @@ export function Canvas({
 }
 
 /** Every node in React Flow's store has a measured size (and there is one). */
-function allMeasured(s: ReactFlowState): boolean {
+function allMeasured(s: NodesStore): boolean {
   if (!s.nodeLookup.size) return false;
   for (const n of s.nodeLookup.values()) {
     if (!n.measured.width || !n.measured.height) return false;
   }
   return true;
-}
-
-function shallowSize(
-  a: { width: number; height: number },
-  b: { width: number; height: number },
-): boolean {
-  return a.width === b.width && a.height === b.height;
 }
 
 function nodeAria(n: StudioNode, issues: IssueMap, run: RunView | null): string {

@@ -11,6 +11,9 @@
    CSP's `style-src 'self'` allows. */
 
 .studio-flow {
+  /* React Flow asks for "light dark", which follows the OS; the console's
+     theme switch sets the scheme on <html>. */
+  color-scheme: inherit;
   --xy-background-color: transparent;
   --xy-background-pattern-dots-color: #cbd5e1;
   --xy-edge-stroke: #94a3b8;
