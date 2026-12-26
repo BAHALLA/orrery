@@ -1,0 +1,3 @@
+# Demo
+
+- **Demo** (`scripts/demo/`): `seed.py` creates *real* faults (an `orders` topic and `orders-processor` group with 5,100 lag; a busybox worker OOM-killed under a 16 MiB limit, `--restart always`), and `make demo` runs the console against them with the user's real LLM. `scripted_server.py` is the shipped server and gates with a scripted model, for the README GIF only (`make demo-gif`). It needs `default_plugins(enable_auth=True)` and an operator token: without the auth plugin every session is a viewer, and RBAC (correctly) refuses the fix. `KafkaConsumerGroupLagHigh` (`infra/alert_rules.yml`) has a runbook like every rule.
