@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 from pydantic import SecretStr
 
 from orrery_core import AgentConfig, load_agent_env
@@ -18,8 +18,14 @@ def load_bot_env() -> None:
     an environment variable, and those outrank ``SlackBotConfig``'s file: the
     blank ``SLACK_*`` lines a root ``.env`` copied from ``.env.example`` holds
     would otherwise erase the bot's tokens and admins.
+
+    A blank line in the bot's file counts only for ``SLACK_*``, where it means
+    "none" (no admins, say). Any other blank is an unfilled template line, and
+    must not hide the root file's value.
     """
-    load_dotenv(".env")
+    for name, value in dotenv_values(".env").items():
+        if value or (value is not None and name.startswith("SLACK_")):
+            os.environ.setdefault(name, value)
     load_agent_env()
 
 

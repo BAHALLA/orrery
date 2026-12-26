@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Slack bot reads its `.env` files before it creates the approval store.
   `ORRERY_CONFIRMATION_BACKEND=postgres` set there was ignored without a warning, so pending
-  approvals stayed in memory. A real environment variable, as the Helm chart sets, always worked.
+  approvals stayed in memory. A real environment variable always worked.
+  Check both files when upgrading: other settings in `agents/slack-bot/.env` now reach the agents
+  too, and `SLACK_*` values in the root `.env`, `SLACK_ADMIN_USERS` included, now apply when the
+  bot's own file doesn't set them.
 
 ## [0.20.1] - 2026-12-26
 

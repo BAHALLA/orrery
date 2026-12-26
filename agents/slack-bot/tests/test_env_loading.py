@@ -33,6 +33,26 @@ def test_confirmation_backend_in_dotenv_is_read_at_import(tmp_path: Path, module
     assert "Unknown confirmation backend 'not-a-backend'" in result.stderr
 
 
+def test_blank_lines_in_the_bot_file(tmp_path: Path, monkeypatch):
+    (tmp_path / ".env").write_text("GOOGLE_API_KEY=\nSLACK_ADMIN_USERS=\n")
+    root_env = tmp_path / "root.env"
+    root_env.write_text("GOOGLE_API_KEY=root-key\nSLACK_ADMIN_USERS=U_ROOT\n")
+    monkeypatch.chdir(tmp_path)
+    names = ("GOOGLE_API_KEY", "SLACK_ADMIN_USERS")
+    clean = {k: v for k, v in os.environ.items() if k not in names}
+
+    with (
+        patch.dict(os.environ, clean, clear=True),
+        patch("orrery_core.agent.base.load_dotenv", lambda: load_dotenv(root_env)),
+    ):
+        load_bot_env()
+
+        # An unfilled template line doesn't hide the shared key...
+        assert os.environ["GOOGLE_API_KEY"] == "root-key"
+        # ...but "no admins" in the bot's own file stays "no admins".
+        assert SlackBotConfig().resolve_role("U_ROOT") == "viewer"
+
+
 def test_environment_then_bot_file_then_root_file(tmp_path: Path, monkeypatch):
     bot_dir = tmp_path / "bot"
     bot_dir.mkdir()
