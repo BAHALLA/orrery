@@ -243,10 +243,12 @@ export function Canvas({
   const onNodesChange = useCallback(
     (changes: NodeChangeset<StudioNode>) => {
       const removed = changes.getByType("remove").map((c) => c.id);
-      for (const c of changes.getByType("select")) {
-        if (c.selected) onSelect(c.id);
-        else if (c.id === selectedId) onSelect(null);
-      }
+      // Changes come in node order, so the new selection can precede the old
+      // one's deselection: a selection wins, whichever comes first.
+      const selects = changes.getByType("select");
+      const picked = selects.filter((c) => c.selected).at(-1);
+      if (picked) onSelect(picked.id);
+      else if (selects.some((c) => c.id === selectedId)) onSelect(null);
       const moves = changes.getByType("position");
       const sizes = changes.getByType("dimensions");
       if (!removed.length && !moves.length && !sizes.length) return;
