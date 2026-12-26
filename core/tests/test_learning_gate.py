@@ -345,6 +345,8 @@ def _run(probe: str, extra_env: dict[str, str]) -> subprocess.CompletedProcess[s
     }
     env |= {
         "OTEL_TRACING_ENABLED": "false",
+        # A developer's .env may name a database that isn't running.
+        "ORRERY_CONFIRMATION_BACKEND": "memory",
         "SLACK_BOT_TOKEN": "xoxb-test",
         "SLACK_SIGNING_SECRET": "test-signing-secret",
         **extra_env,

@@ -4,9 +4,34 @@ from __future__ import annotations
 
 import os
 
+from dotenv import dotenv_values
 from pydantic import SecretStr
 
-from orrery_core import AgentConfig
+from orrery_core import AgentConfig, load_agent_env
+
+
+def load_bot_env() -> None:
+    """Load the bot's ``.env``, then the repository's; call before reading a setting.
+
+    The environment wins over both. The bot's own file (the working directory's,
+    which ``SlackBotConfig`` reads too) goes first because a loaded value becomes
+    an environment variable, and those outrank ``SlackBotConfig``'s file: the
+    blank ``SLACK_*`` lines a root ``.env`` copied from ``.env.example`` holds
+    would otherwise erase the bot's tokens and admins.
+
+    A blank line in the bot's file counts only for ``SLACK_*``, where it means
+    "none" (no admins, say). Any other blank is an unfilled template line, and
+    must not hide the root file's value.
+    """
+    for name, value in dotenv_values(".env").items():
+        if name.upper().startswith("SLACK_"):
+            # Settings ignore case, the environment doesn't: use the documented
+            # spelling, so the root file's line doesn't add a second one that
+            # wins. (A lowercase name in the root file still would.)
+            os.environ.setdefault(name.upper(), value or "")
+        elif value:
+            os.environ.setdefault(name, value)
+    load_agent_env()
 
 
 class SlackBotConfig(AgentConfig):

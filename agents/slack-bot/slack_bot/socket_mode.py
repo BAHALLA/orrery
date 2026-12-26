@@ -26,7 +26,7 @@ from orrery_core import (
     default_plugins,
 )
 
-from .config import SlackBotConfig
+from .config import SlackBotConfig, load_bot_env
 from .confirmation import (
     approval_refusal,
     channel_of,
@@ -43,6 +43,7 @@ logger = logging.getLogger("slack_bot")
 
 # ── Shared state ──────────────────────────────────────────────────────
 
+load_bot_env()  # before the config and the store below read it
 config = SlackBotConfig()
 # Backend from ORRERY_CONFIRMATION_BACKEND — the shared platform store.
 store = create_confirmation_store()

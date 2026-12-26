@@ -28,7 +28,7 @@ from orrery_core.serving.rate_limit import (
     parse_rate,
 )
 
-from .config import SlackBotConfig
+from .config import SlackBotConfig, load_bot_env
 from .confirmation import (
     approval_refusal,
     channel_of,
@@ -44,6 +44,7 @@ logger = logging.getLogger("slack_bot")
 
 # ── Shared state ──────────────────────────────────────────────────────
 
+load_bot_env()  # before the config and the store below read it
 config = SlackBotConfig()
 # Backend from ORRERY_CONFIRMATION_BACKEND: 'memory' pins the bot to one
 # replica; 'postgres' shares pendings across replicas and survives restarts
