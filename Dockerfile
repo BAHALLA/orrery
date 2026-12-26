@@ -116,10 +116,11 @@ WORKDIR /app
 # Docker CLI for container monitoring (used by docker-agent tools).
 # Digest-pinned like the FROM bases; docker:27-cli was built with Go 1.22,
 # whose stdlib carries 15 HIGH/CRITICAL CVEs that tripped the Trivy gate.
-# 29.9.2 / Go 1.26.10 scans clean; 29.9.0 / Go 1.26.9 hit CVE-2026-111943
-# (crypto/x509, HIGH) and failed the release gate (the 29.6.2 / Go 1.26.5 pin
-# before it needed eight triaged ignores).
-COPY --from=docker:29-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb /usr/local/bin/docker /usr/local/bin/docker
+# 29.10.2 / Go 1.27.5 scans clean. 29.9.2 / Go 1.26.10 failed the gate on four
+# HIGH stdlib CVEs (CVE-2026-97044, -97048, -97049, -97053; fixed in 1.26.12
+# and 1.27.5). No Dependabot PR has moved this line so far: when a Go CVE
+# turns the gate red, re-pin the digest to a rebuilt docker:29-cli.
+COPY --from=docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 /usr/local/bin/docker /usr/local/bin/docker
 
 # Copy the virtual environment and source from builder with correct ownership
 # in a single layer (avoids a separate `chown -R` that would double disk use).
