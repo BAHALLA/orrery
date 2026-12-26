@@ -570,7 +570,8 @@ async def test_adk_google_mtls_probe_is_off_for_guarded_servers(monkeypatch):
 
     from orrery_core.tools.mcp import GuardedMcpToolset, McpServerConfig
 
-    monkeypatch.delenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", raising=False)
+    # ADK 2.14 probes only where client certificates are asked for.
+    monkeypatch.setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
     probe = MagicMock(side_effect=RuntimeError("Your default credentials were not found"))
     monkeypatch.setattr(google.auth, "default", probe)
 

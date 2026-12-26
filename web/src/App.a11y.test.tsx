@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { storageKeys } from "./config";
 import { makeToken, jsonResponse, restoreGlobals } from "./test/appHarness";
-import { stubWideScreen } from "./test/reactflow";
+import { stubNarrowScreen, stubWideScreen } from "./test/reactflow";
 
 // Accessibility of the transcript and the inspector drawer.
 
@@ -44,6 +44,7 @@ describe("accessibility", () => {
   });
 
   it("inspector tabs follow the tabs pattern, and the drawer keeps and returns focus", async () => {
+    stubNarrowScreen();
     stubQuiet();
     const user = userEvent.setup();
     render(<App />);
@@ -51,7 +52,7 @@ describe("accessibility", () => {
     const opener = await screen.findByRole("button", { name: /tool calls/i });
     await user.click(opener);
 
-    // jsdom has no matchMedia, so this is the narrow layout: a modal drawer.
+    // The narrow layout: a modal drawer.
     const drawer = await screen.findByRole("dialog", { name: /inspector/i });
     expect(drawer).toContainElement(document.activeElement as HTMLElement);
 
@@ -112,6 +113,7 @@ describe("accessibility", () => {
   });
 
   it("leaves Ctrl+B alone where the navigation is a drawer", async () => {
+    stubNarrowScreen();
     stubQuiet();
     const user = userEvent.setup();
     render(<App />);
