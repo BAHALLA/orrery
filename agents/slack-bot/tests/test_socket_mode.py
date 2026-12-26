@@ -24,7 +24,8 @@ def socket_mode(monkeypatch):
     monkeypatch.setitem(sys.modules, "orrery_assistant.agent", agent)
     # Importing the module loads .env files and creates the approval store.
     with patch.dict(os.environ, {"ORRERY_CONFIRMATION_BACKEND": "memory"}):
-        yield importlib.import_module("slack_bot.socket_mode")
+        module = importlib.import_module("slack_bot.socket_mode")
+    return module
 
 
 @pytest.mark.asyncio
