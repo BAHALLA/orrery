@@ -71,6 +71,8 @@ interface Props {
 const FIT = { padding: "6.5%", minZoom: 0.75, maxZoom: 1 } as const;
 const FIT_TO = { pad: 32, minZoom: 0.75, maxZoom: 1 };
 
+// React Flow 13.1 swaps which of the two node descriptions it reads: swap the
+// texts with that upgrade, or the arrow-key hint is lost.
 const ariaLabels = {
   "node.a11yDescription.default":
     "Press enter or space to select a node; its inspector opens beside the canvas. Press delete to remove it.",

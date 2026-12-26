@@ -28,6 +28,7 @@
   --xy-controls-button-background-color: #ffffff;
   --xy-controls-button-background-color-hover: #f1f5f9;
   --xy-controls-button-color: #334155;
+  --xy-controls-button-color-hover: #0f172a;
   --xy-controls-button-border-color: #e2e8f0;
   --xy-controls-box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
   --xy-minimap-background-color: #ffffff;
@@ -45,6 +46,7 @@
   --xy-controls-button-background-color: #0f172a;
   --xy-controls-button-background-color-hover: #1e293b;
   --xy-controls-button-color: #cbd5e1;
+  --xy-controls-button-color-hover: #f1f5f9;
   --xy-controls-button-border-color: #1e293b;
   --xy-minimap-background-color: #0f172a;
   --xy-minimap-mask-background-color: rgb(2 6 23 / 0.6);
