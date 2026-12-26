@@ -7,8 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-26
+
+**A patched image and ADK 2.14.** Nothing to do when upgrading. `orrery-core` now needs
+`google-adk` 2.14.1 or later, which matters if you install your own specialists next to it.
+
+### Security
+
+- The image's Docker CLI is 29.10.2 (Go 1.27.5). The previous one carried four HIGH Go
+  standard library CVEs: CVE-2026-97044, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053.
+- Updated dependencies with known vulnerabilities: OpenTelemetry, filelock and sqlparse in
+  the image; Vite, cross-spawn, postcss-selector-parser and semver in the console's build.
+- A specialist's own run is never saved to long-term memory. ADK 2.14 hands it the app's
+  memory service, which would have let an agent acting for a user write into that user's
+  recalled memory. 0.20.0's image has ADK 2.13 and isn't affected; an install of 0.20.0 that
+  resolved ADK 2.14 is.
+
+### Changed
+
+- The Studio canvas runs on React Flow 13. After a click on the empty canvas it still refits
+  when resized, where the click used to stop that.
+
 ### Fixed
 
+- Studio: picking a node listed before the selected one selects it. It used to clear the
+  selection and close the inspector.
 - One failed request on a shared MCP SSE session no longer opens that tool's circuit for
   every user. The calls it cut off count as one failure.
 - An MCP call over SSE now answers its `call_timeout_seconds` on time. While the server held
@@ -2238,7 +2261,8 @@ First public release of the AI Agents for DevOps & SRE platform.
 - Guardrail confirmation bypass fixed with args-hash + TTL tracking
 - Server-side role enforcement prevents privilege escalation
 
-[Unreleased]: https://github.com/BAHALLA/orrery/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/BAHALLA/orrery/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/BAHALLA/orrery/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/BAHALLA/orrery/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/BAHALLA/orrery/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/BAHALLA/orrery/compare/v0.17.0...v0.18.0
