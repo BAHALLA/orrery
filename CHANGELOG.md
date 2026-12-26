@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Check both files when upgrading: other settings in `agents/slack-bot/.env` now reach the agents
   too, and `SLACK_*` values in the root `.env`, `SLACK_ADMIN_USERS` included, now apply when the
   bot's own file doesn't set them.
+- The Slack bot stores its sessions in `DATABASE_URL` in Socket Mode too, as webhook mode does. It
+  only read `SLACK_DB_URL`, so with `DATABASE_URL` alone sessions stayed in memory. As on every
+  other transport, an unreachable database now stops the bot at startup.
 
 ## [0.20.1] - 2026-12-26
 

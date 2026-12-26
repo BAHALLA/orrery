@@ -96,7 +96,7 @@ Destructive tools show `:warning:`, confirm tools show `:large_blue_circle:`.
 | New thread | New session |
 | Reply in thread | Continues session |
 
-Sessions are in-memory by default; set `SLACK_DB_URL` or `DATABASE_URL` to a PostgreSQL URL to persist them.
+Sessions are in-memory by default; set `SLACK_DB_URL` or `DATABASE_URL` to a PostgreSQL URL to persist them. This also keeps each user's notes and preferences. The thread-to-session mapping itself is in memory, so after a restart a reply in an old thread starts a new session.
 
 ## Configuration Reference
 
