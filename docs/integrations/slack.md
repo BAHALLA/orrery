@@ -40,9 +40,8 @@ SLACK_APP_TOKEN=xapp-your-app-token
 ```
 
    Put the LLM key (`GOOGLE_API_KEY`), `DATABASE_URL` and other `ORRERY_*` variables
-   in the `.env` at the repository root; the agents don't read them here. Export
-   `ORRERY_CONFIRMATION_BACKEND` (and `DATABASE_URL` with it) in the shell instead: the
-   bot reads it before it loads that file.
+   in the `.env` at the repository root, which every agent shares. The bot reads both
+   files: a real environment variable wins, then `agents/slack-bot/.env`, then the root one.
 
 5. Run:
 

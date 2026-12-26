@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The Slack bot reads its `.env` files before it creates the approval store.
+  `ORRERY_CONFIRMATION_BACKEND=postgres` set there was ignored without a warning, so pending
+  approvals stayed in memory. A real environment variable, as the Helm chart sets, always worked.
+
 ## [0.20.1] - 2026-12-26
 
 **A patched image and ADK 2.14.** Nothing to do when upgrading. `orrery-core` now needs

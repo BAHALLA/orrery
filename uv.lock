@@ -3544,6 +3544,7 @@ dependencies = [
     { name = "limits" },
     { name = "orrery-assistant" },
     { name = "orrery-core", extra = ["postgres"] },
+    { name = "python-dotenv" },
     { name = "slack-bolt" },
     { name = "uvicorn" },
 ]
@@ -3555,6 +3556,7 @@ requires-dist = [
     { name = "limits", specifier = ">=5.8.0" },
     { name = "orrery-assistant", editable = "agents/orrery-assistant" },
     { name = "orrery-core", extras = ["postgres"], editable = "core" },
+    { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "slack-bolt", specifier = ">=1.30.0" },
     { name = "uvicorn", specifier = ">=0.54.0" },
 ]
