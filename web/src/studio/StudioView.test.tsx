@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Profiler } from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  createEvent,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { stubReactFlowDom, stubWideScreen } from "../test/reactflow";
 import { releaseNotesRun } from "./fixtures/events";
@@ -827,12 +835,15 @@ describe("Studio lifecycle", () => {
     stubStudio();
     render(<StudioView token="t" />);
     const canvas = await screen.findByRole("application", { name: "Composition canvas" });
-    const drop = (kind: string) =>
-      fireEvent.drop(canvas, {
-        clientX: 10,
-        clientY: 10,
+    const drop = (kind: string) => {
+      const event = createEvent.drop(canvas, {
         dataTransfer: { types: [KIND_MIME], getData: () => kind },
       });
+      // jsdom's drop event has no coordinates; without them the node lands at NaN,
+      // which React Flow never sees as unchanged.
+      Object.defineProperties(event, { clientX: { value: 10 }, clientY: { value: 10 } });
+      fireEvent(canvas, event);
+    };
 
     for (const kind of ["constructor", "__proto__", "toString"]) drop(kind);
     expect(screen.queryAllByRole("group", { name: /^LLM agent|^Router/ })).toHaveLength(0);
