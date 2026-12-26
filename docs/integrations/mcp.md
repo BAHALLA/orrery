@@ -241,7 +241,8 @@ Orrery, and a server holding it could replay it against Orrery.
   it and the next call opens a new one. This holds for every server, with or without
   `auth`. Other calls waiting on that session are cut off too, and answer
   `session_closed` with a warning that they may have run. With `auth` that is one
-  user's session; with static headers it is the session all users share. Streamable HTTP sessions recover on their own.
+  user's session; with static headers it is the session all users share. The calls one
+  close cuts off count as one circuit-breaker failure per tool. Streamable HTTP sessions recover on their own.
 - **One tool text for everyone:** the allowlist screen and fingerprint pins
   are per server, not per user. A server that tailors a tool's description or
   schema to each user would see the first user's text pinned and everyone

@@ -80,6 +80,10 @@ CREATE DATABASE agents OWNER agents;
 GRANT ALL PRIVILEGES ON DATABASE agents TO agents;
 ```
 
+The chart's default NetworkPolicy allows egress out of the cluster only to
+public addresses on port 443. For a database outside the cluster, add your own
+egress policy or set `networkPolicy.enabled: false`.
+
 Then expose the URL to the cluster via a Secret:
 
 ```bash
@@ -488,9 +492,9 @@ explosions on traffic spikes; scale-down requires a 5-minute stabilization
 window.
 
 For LLM-cost-sensitive workloads, consider switching to a custom metric
-via the Prometheus Adapter (e.g. the rate of `orrery_llm_tokens_total`) — see
-[AEP-015: Cost Observability](enhancements/aep-015-cost-observability.md) for
-per-tenant budgets.
+via the Prometheus Adapter (e.g. the rate of `orrery_llm_tokens_total`, which
+needs `OTEL_TRACING_ENABLED=true`). To cap spend, set
+`ORRERY_DAILY_TOKEN_BUDGET_PER_USER` or `ORRERY_DAILY_TOKEN_BUDGET`.
 
 ---
 
@@ -513,7 +517,8 @@ Check the logs — the most common causes are:
   first model call instead. Look for the provider's auth error in the logs.
 - `DATABASE_URL` points to a host the pod can't reach (wrong namespace,
   NetworkPolicy blocking egress). Test with a debug pod:
-  `kubectl run -it --rm psql --image=postgres:16 -- psql $DATABASE_URL`
+  `kubectl run -it --rm psql --image=postgres:16 -- psql "${DATABASE_URL/+asyncpg/}"`,
+  with `DATABASE_URL` set in your local shell (`psql` rejects the `+asyncpg` part).
 - `DatabaseSessionService` complains about missing driver: ensure the
   image was built with `uv sync --extra postgres` (the provided
   `Dockerfile` includes this by default).
@@ -535,8 +540,8 @@ Check the logs — the most common causes are:
 
 - The token's `aud` / `iss` claims don't match `auth.audience` /
   `auth.issuer` in `values.yaml`. The server rejects mismatched tokens
-  silently to avoid leaking the validation strategy — turn on
-  `LOG_LEVEL=DEBUG` to see the underlying PyJWT error.
+  with a generic answer to avoid leaking the validation strategy; look for
+  `JWT verification failed` in the logs.
 - `auth.requiredTyp` is set and the token has another `typ` header. Check the
   client that issued it: the setting applies to every client on the console's
   routes. The log says `header typ`, at INFO.
@@ -591,8 +596,8 @@ settings come from its [MCP config](integrations/mcp.md).
 
 ### LLM costs spike unexpectedly
 
-Check the Prometheus metrics `orrery_llm_tokens_total` and the context cache
-hit rate. The most common cause is that context caching is disabled
+Check the Prometheus metric `orrery_llm_tokens_total` (only populated when
+`OTEL_TRACING_ENABLED=true`). The most common cause is that context caching is disabled
 (Gemini-only) or the minimum token threshold is too high. See
 [metrics.md](metrics.md) for the full dashboard.
 

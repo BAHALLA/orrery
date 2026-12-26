@@ -223,6 +223,7 @@ nav:
     - "AEP-030: Chat Attachments": enhancements/aep-030-chat-attachments.md
     - "AEP-031: Orrery Studio": enhancements/aep-031-orrery-studio.md
     - "AEP-032: Learning Sandbox": enhancements/aep-032-learning-sandbox.md
+    - "AEP-033: Studio Replay": enhancements/aep-033-studio-replay.md
   - Project:
     - Changelog: CHANGELOG.md
     - Contributing: CONTRIBUTING.md

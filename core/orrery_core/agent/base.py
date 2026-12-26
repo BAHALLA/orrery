@@ -141,7 +141,7 @@ def resolve_model(model: str | None = None) -> str | BaseLlm:
 
     Environment variables:
         MODEL_PROVIDER: "gemini" (default), "anthropic", "openai", "ollama", etc.
-        MODEL_NAME: Model identifier (e.g., "gemini-2.5-pro", "anthropic/claude-sonnet-4-20250514").
+        MODEL_NAME: Model identifier (e.g., "gemini-2.5-pro", "anthropic/claude-sonnet-5-6").
         GEMINI_MODEL_VERSION: Legacy alias for MODEL_NAME when provider is gemini.
         MODEL_FALLBACK_CHAIN: Optional comma-separated models to fall back on
             when the primary is unavailable (see :mod:`orrery_core.agent.fallback`).
@@ -181,7 +181,7 @@ def _resolve_primary_model() -> str | BaseLlm:
     if not model_name:
         raise ValueError(
             f"MODEL_NAME must be set when MODEL_PROVIDER={provider}. "
-            f"Example: MODEL_NAME=anthropic/claude-sonnet-4-20250514"
+            f"Example: MODEL_NAME=anthropic/claude-sonnet-5-6"
         )
 
     model_name = _prefix_provider(model_name, provider)

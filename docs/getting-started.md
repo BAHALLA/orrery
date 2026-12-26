@@ -50,7 +50,7 @@ needed: without `AUTH_ENABLED=false` the server refuses to start
 
 !!! tip "Not using Gemini?"
     Swap the `GOOGLE_API_KEY` line for your provider's variables — e.g.
-    `-e MODEL_PROVIDER=anthropic -e MODEL_NAME=anthropic/claude-sonnet-4-20250514 -e ANTHROPIC_API_KEY=sk-ant-...`.
+    `-e MODEL_PROVIDER=anthropic -e MODEL_NAME=anthropic/claude-sonnet-5-6 -e ANTHROPIC_API_KEY=sk-ant-...`.
     Full matrix in [Using a different LLM provider](#using-a-different-llm-provider).
 
 !!! info "What you get"
@@ -72,10 +72,10 @@ needed: without `AUTH_ENABLED=false` the server refuses to start
 
 ### Full stack (Kafka + Postgres + Prometheus + Loki + Alertmanager)
 
-Download the compose file and start everything. Still no clone required:
+Clone the repository (Compose mounts config files from `infra/`) and start everything:
 
 ```bash
-curl -O https://raw.githubusercontent.com/BAHALLA/orrery/main/docker-compose.yml
+git clone https://github.com/BAHALLA/orrery.git && cd orrery
 
 GOOGLE_API_KEY=your-api-key docker compose --profile demo up -d
 ```
@@ -121,7 +121,7 @@ Orrery, it's the same three variables:
 
     ```bash
     MODEL_PROVIDER=anthropic
-    MODEL_NAME=anthropic/claude-sonnet-4-20250514
+    MODEL_NAME=anthropic/claude-sonnet-5-6
     ANTHROPIC_API_KEY=sk-ant-api03-...   # console.anthropic.com
     ```
 
@@ -148,12 +148,18 @@ Orrery, it's the same three variables:
     docker run --rm -p 127.0.0.1:8000:8000 \
       -e AUTH_ENABLED=false -e ORRERY_WEB_CONSOLE_ENABLED=true \
       -e MODEL_PROVIDER=anthropic \
-      -e MODEL_NAME=anthropic/claude-sonnet-4-20250514 \
+      -e MODEL_NAME=anthropic/claude-sonnet-5-6 \
       -e ANTHROPIC_API_KEY=sk-ant-api03-... \
       ghcr.io/bahalla/orrery:latest
     ```
 *   **Full stack / Compose** — put the same lines in your `.env` (Compose reads it
     automatically) or export them before `docker compose --profile demo up -d`.
+    For Ollama, also add `OLLAMA_API_BASE: http://host.docker.internal:11434` to the
+    `orrery-assistant` service's `environment`: Compose doesn't pass it through, and
+    `localhost` there is the container. On Linux, add
+    `extra_hosts: ["host.docker.internal:host-gateway"]` to the service too, and make
+    Ollama listen beyond loopback (`OLLAMA_HOST=0.0.0.0`), with port 11434 firewalled
+    from your network.
 *   **Local development** — add them to the root `.env` (see next section).
 
 !!! info "Planner note for non-Gemini backends"

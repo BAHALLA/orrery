@@ -9,6 +9,8 @@ package or the production image — these are hand-tools, not contracts.
 |--------|---------|
 | `dev_token.py` | Mint a short-lived HS256 JWT for hitting the local server. Picks role from a flag. |
 | `run_auth_demo.sh` | Boot `orrery_assistant` with auth on, then walk through 401 / 200 paths against `/chat`. |
+| `knowledge_sync.py` | Index the docs for knowledge search (`make knowledge-sync`). |
+| `demo/` | The seeded incident behind `make demo`, and the README GIF recorder. |
 
 ## Conventions
 
@@ -32,7 +34,7 @@ make run-api
 Terminal 2 — mint a token against the same secret and call `/chat`:
 
 ```bash
-TOKEN=$(make dev-token ROLE=admin)        # or dev-token-viewer / dev-token-operator
+TOKEN=$(make dev-token ROLE=admin)        # or ROLE=viewer / ROLE=operator
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/chat \
   -H 'Content-Type: application/json' \
   -d '{"message":"hi"}'
@@ -67,9 +69,5 @@ stderr).
 | Target | What it does |
 |--------|--------------|
 | `make run-api`       | Boot the FastAPI server with auth ON, port 8000. |
-| `make dev-token ROLE=admin`    | Mint a JWT with the given role. |
-| `make dev-token ROLE=viewer`        | Convenience alias. |
-| `make dev-token ROLE=operator`      | Convenience alias. |
-| `make dev-token ROLE=admin`         | Convenience alias. |
-| `make dev-token-reset`    | Show the dev secret path + audience + issuer. |
-| `make dev-token-reset`   | Regenerate the secret (invalidates outstanding tokens). |
+| `make dev-token ROLE=admin` | Mint a JWT with the given role (`viewer`, `operator` or `admin`). |
+| `make dev-token-reset` | Regenerate the secret (invalidates outstanding tokens), then print its path, audience and issuer. |

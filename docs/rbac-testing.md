@@ -33,7 +33,7 @@ Before every agent turn, `GuardrailsPlugin.before_agent_callback` runs `ensure_d
 
 ## Picking a test tool
 
-Every agent has at least one tool per role tier. Good candidates for quickly exercising the gate:
+Not every agent has a tool in each tier (elasticsearch is read-only). Good candidates for quickly exercising the gate:
 
 | Role required | Tool | Agent |
 |---------------|------|-------|
@@ -95,6 +95,7 @@ To test a non-admin role here, temporarily edit `core/orrery_core/serving/runner
 
 ```python
 import asyncio
+from orrery_core import default_plugins
 from orrery_core.serving.runner import run_persistent
 from orrery_assistant.agent import root_agent
 
@@ -105,7 +106,8 @@ asyncio.run(
     run_persistent(
         root_agent,
         app_name="orrery_assistant",
-        user_id="taoufiq@example.com",
+        user_id="alice@example.com",
+        plugins=default_plugins(),  # RBAC and audit; without it nothing checks the role
     )
 )
 ```
@@ -158,7 +160,7 @@ The JWT front door is the production replacement for `adk web`. The role is **ve
         "iss": "https://test",
         "exp": int(time.time()) + 3600,
         "roles": ["operator"],
-    }, "your-shared-secret", algorithm="HS256"))
+    }, "your-shared-secret-of-at-least-32-bytes", algorithm="HS256"))
     '
     ```
 

@@ -12,7 +12,7 @@ This document analyzes the platform's architecture against the [Google Cloud Age
 | | Hierarchical | Root Orchestrator → Specialist Workers / triage agent (all `AgentTool`s). |
 | **Iterative & Feedback** | ReAct | Default behavior for all `LlmAgent` instances (Thought/Action/Observation). |
 | | Graph Cycles | Remediation subgraph uses `verify_route` to loop: act → verify → retry. |
-| | Generator/Critic | Evaluation framework uses LLM-as-a-judge (AEP-002). |
+| | Generator/Critic | Not used: evals score tool trajectories only ([Evals](evals.md)). |
 | **Specialized** | Human-in-the-Loop | `require_confirmation()` (attached by `create_agent()`) gates tools with `@confirm` and `@destructive`; `GuardrailsPlugin` enforces RBAC first. |
 | | Custom Logic | Enforced via native Python `FunctionNode`s like `triage_route`. |
 
@@ -224,7 +224,8 @@ supports it (Gemini today).
 The in-process model (`AgentTool`) is the right default. Orrery already **exposes** its
 coordinator over A2A ([ADR-007](adr/007-a2a-exposition.md),
 [A2A integration](integrations/a2a.md)), so other agents can call it. **Consuming** remote
-agents (ADK's `RemoteA2aAgent` as a specialist) is not built. Reach for A2A between
+agents works in Studio compositions only, through `GuardedRemoteA2aTool`
+([ADR-008](adr/008-consuming-remote-a2a-agents.md)); chat specialists cannot call them yet. Reach for A2A between
 specialists (see [AEP-005](enhancements/aep-005-a2a-protocol.md)) only when one of the
 following is true — not to feel more "distributed":
 
@@ -260,7 +261,7 @@ following is true — not to feel more "distributed":
 | :--- | :--- | :--- |
 | Single process | `AgentTool` (today) | ≤ a few hundred QPS, one team. |
 | Single process, horizontally replicated | Same, behind a load balancer with shared session store | State isolation + stateless agents. |
-| A2A per agent | Inbound exposition (shipped, ADR-007) + `RemoteA2aAgent` consumption (not built, AEP-005) | Independent deploy, scale, or ownership. |
+| A2A per agent | Inbound exposition (shipped, ADR-007) + `GuardedRemoteA2aTool` consumption (Studio only, ADR-008) | Independent deploy, scale, or ownership. |
 | A2A + async bus | A2A + Pub/Sub for long-running work (see google-chat-bot worker) | Work exceeds HTTP timeouts; needs retry/DLQ semantics. |
 
 Each step up adds operational surface area — take it only when the prior step can't

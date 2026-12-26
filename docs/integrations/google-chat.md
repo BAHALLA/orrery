@@ -2,7 +2,7 @@
 
 ![Google Chat Demo](../images/google-chat-demo.png){ align=right width="400" }
 
-The Orrery platform ships a Google Chat integration that supports **thread-based session isolation**, **email-based RBAC**, and **human Approve/Deny flows for guarded tools** for guarded tools.
+The Orrery platform ships a Google Chat integration that supports **thread-based session isolation**, **email-based RBAC**, and **human Approve/Deny flows for guarded tools**.
 
 Google Chat supports two ways of connecting to your bot. Choose the one that best fits your infrastructure:
 

@@ -85,11 +85,11 @@ The one-liner at the top runs the web console with in-memory sessions and whiche
 you configured — Gemini, Claude, OpenAI, or a local Ollama model (no key needed). It is
 anonymous and read-only (every caller is a viewer).
 
-For the full local stack (Kafka, Postgres, Prometheus, Loki, Alertmanager) — still no clone
-required, and just as anonymous. Add `--profile elastic` for Elasticsearch and Kibana:
+For the full local stack (Kafka, Postgres, Prometheus, Loki, Alertmanager), clone the
+repository: Compose mounts config files from `infra/`. It is just as anonymous. Add `--profile elastic` for Elasticsearch and Kibana:
 
 ```bash
-curl -O https://raw.githubusercontent.com/BAHALLA/orrery/main/docker-compose.yml
+git clone https://github.com/BAHALLA/orrery.git && cd orrery
 GOOGLE_API_KEY=your-key docker compose --profile demo up -d
 ```
 
@@ -200,7 +200,7 @@ on the patterns that generalise beyond this codebase.
 
 Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go
 through [SECURITY.md](SECURITY.md), not the public tracker. `make check` runs the whole gate
-(lint, types, ~2,200 Python tests, web console tests) and mirrors CI.
+(lint, types, ~3,300 Python tests, web console tests) and mirrors CI.
 
 ## License
 

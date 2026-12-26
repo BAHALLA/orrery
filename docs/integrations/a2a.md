@@ -165,8 +165,8 @@ ADK's `RemoteA2aAgent` is used anywhere else.
   as a delegation.
 - **Only registered remotes.** Entries come from the Studio registry
   (`ORRERY_STUDIO_REGISTRY`, deployment config), each limited to the skills it
-  lists. Only `effect: read_only` entries are accepted for now; `acting` is
-  refused until approvals land (AEP-031 P0c).
+  lists. `effect: acting` entries need `ORRERY_STUDIO_ACTING_REMOTES=true`, and
+  the run's owner confirms each call.
 - **The card is pinned** by the SHA-256 of the canonical JSON (RFC 8785) of its
   interfaces, security schemes and skills, from `card_sha256` or on first use.
   A changed endpoint, scheme or skill list disables the entry until an admin
@@ -175,7 +175,8 @@ ADK's `RemoteA2aAgent` is used anywhere else.
 - **The network guard** (shared with MCP) checks every request on connect:
   public addresses only, unless the entry sets `private_network` and its host
   or network is in `ORRERY_A2A_PRIVATE_ALLOW`; link-local and metadata
-  addresses always refused; no redirects; no proxies; card and reply bytes
+  addresses always refused; no redirects; proxy variables ignored (only
+  `ORRERY_STUDIO_EGRESS_PROXY` is used, for public destinations); card and reply bytes
   capped while they stream; connect, read and total timeouts.
 - **What is sent:** text only (8192 characters at most), `X-Orrery-Hop: 1` on
   every request, and a bearer token only when the entry names one from an
@@ -184,9 +185,9 @@ ADK's `RemoteA2aAgent` is used anywhere else.
 - **TLS** is verified against the system store, plus `ORRERY_A2A_CA_FILE` when
   set (one deployment-level bundle for an internal CA). Registry entries never
   name files.
-- A remote `input-required` comes back as `status: input_required` with the
-  remote's `task_id` and `context_id`, for a person to answer (P0c); a model is
-  told not to answer it.
+- In a Studio run, a remote's `input-required` question goes to the run's owner,
+  whose answer continues the task. Unanswered, the call returns
+  `status: input_required`, and the model is told not to answer it.
 
 The hop header means Orrery cannot call another Orrery deployment's `/a2a`
 (it refuses the header). Agents that do not forward it can still form a loop;
@@ -200,4 +201,4 @@ the run's delegation, remote-call and deadline budgets bound that.
 - Keeping A2A threads out of the console: today a user's
   `GET /sessions` also lists the threads their agents opened.
 - Calling remote agents from chat specialists (today: Studio compositions only),
-  `acting` remotes, and sending `tasks/cancel` when a run is cancelled.
+  and sending `tasks/cancel` when a run is cancelled.

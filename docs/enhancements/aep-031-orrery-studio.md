@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | <span class="badge badge--amber">in-progress</span> (P0a built: API; P1 console in review, see [Studio](../integrations/studio.md)) |
+| **Status** | <span class="badge badge--amber">in-progress</span> (P0 and the P1 console shipped, see [Studio](../integrations/studio.md)) |
 | **Priority** | <span class="badge badge--blue">P2</span> |
 | **Effort** | High |
 | **Impact** | High |

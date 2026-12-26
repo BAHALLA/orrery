@@ -65,6 +65,15 @@ async def get_status(name: str) -> dict:
         return ToolResult.error(f"Failed to get status: {e}").to_dict()
 
 
+async def ping() -> dict:
+    """Check that the service answers at all."""
+    try:
+        await asyncio.to_thread(_blocking_ping)
+        return ToolResult.ok(reachable=True).to_dict()
+    except Exception as e:
+        return ToolResult.error(f"Failed to reach the service: {e}").to_dict()
+
+
 @confirm("This will modify the resource state.")
 async def update_resource(name: str, value: str) -> dict:
     """Update a resource's configuration."""
@@ -105,7 +114,7 @@ In `agent.py`, use the `create_agent` factory. If any of your tools is `@confirm
 ```python
 # agents/my-agent/my_agent/agent.py
 from orrery_core import create_agent, load_agent_env
-from .tools import get_status, update_resource, delete_resource
+from .tools import delete_resource, get_status, ping, update_resource
 
 # Load local .env file
 load_agent_env(__file__)
@@ -121,7 +130,7 @@ root_agent = create_agent(
     """,
     # update_resource/delete_resource are @confirm/@destructive, so
     # create_agent() attaches require_confirmation() automatically.
-    tools=[get_status, update_resource, delete_resource],
+    tools=[get_status, ping, update_resource, delete_resource],
 )
 ```
 
@@ -215,7 +224,7 @@ specialist = SpecialistSpec(
     # Optional: your row in the console's first-run self-test. One read-only tool.
     setup_check=SetupCheck(
         label="My Service",
-        tool=get_status,
+        tool=ping,  # must be callable with no arguments
         hint="Set MY_SERVICE_URL to a reachable instance.",
     ),
 )

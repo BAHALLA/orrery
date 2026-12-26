@@ -37,8 +37,12 @@ The platform includes a Slack bot that lets you interact with the DevOps agent d
 SLACK_BOT_TOKEN=xoxb-your-bot-token
 SLACK_SIGNING_SECRET=your-signing-secret
 SLACK_APP_TOKEN=xapp-your-app-token
-GOOGLE_API_KEY=your-google-api-key
 ```
+
+   Put the LLM key (`GOOGLE_API_KEY`), `DATABASE_URL` and other `ORRERY_*` variables
+   in the `.env` at the repository root; the agents don't read them here. Export
+   `ORRERY_CONFIRMATION_BACKEND` (and `DATABASE_URL` with it) in the shell instead: the
+   bot reads it before it loads that file.
 
 5. Run:
 

@@ -1,6 +1,6 @@
 # ADR-008: Consuming Remote A2A Agents
 
-**Status:** Proposed
+**Status:** Accepted (implemented for Studio)
 **Date:** 2026-10-24
 **Related:** [ADR-007 A2A exposition](007-a2a-exposition.md), [ADR-006 caller principals](006-caller-principals.md), [AEP-027 run budgets](../enhancements/aep-027-run-budgets.md), [AEP-031 Orrery Studio](../enhancements/aep-031-orrery-studio.md)
 
@@ -133,6 +133,8 @@ auth-required events back to the caller.
 - `effect: acting`: the tool is `@destructive`. It needs L4 and the
   requester-verified confirmation, as ADR-007 planned. Remote agents that act
   are therefore unavailable at the default L2 ceiling, on purpose.
+  *As built:* a Studio run stays at L2. With `ORRERY_STUDIO_ACTING_REMOTES=true`,
+  only its acting remotes are let past it, and the run's owner confirms each call.
 - Every call counts toward AEP-027's per-run tool and delegation budgets.
 
 ## Implementation notes (P0a)

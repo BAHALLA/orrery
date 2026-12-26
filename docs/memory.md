@@ -75,7 +75,7 @@ memory = SecureMemoryService(
 
 ### Bounded Storage
 
-Memory is capped at **500 events per user** by default (configurable via `max_entries_per_user`). When the limit is reached, the oldest events are evicted (FIFO). This prevents unbounded memory growth in long-running deployments.
+Each save keeps at most the **500 most recent events** of the session (configurable via `max_entries_per_user`). This does not bound a user's total across sessions.
 
 ```python
 memory = SecureMemoryService(max_entries_per_user=1000)
@@ -110,7 +110,9 @@ asyncio.run(
 ```
 
 `enable_memory=True` activates the `MemoryPlugin`, which auto-saves sessions after
-each root agent interaction (skipping trivial sessions with fewer than 4 events).
+each root agent interaction (skipping trivial sessions with fewer than 4 events). Only the root agent's own
+session is saved: a specialist's nested `AgentTool` run never is. A turn from a
+delegated agent or a service is neither saved nor given any recall.
 
 To build the service explicitly — e.g. for a custom `Runner` — use the factory:
 
@@ -169,7 +171,7 @@ matters more than per-turn cost.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `max_entries_per_user` | `500` | Maximum events stored per user; oldest evicted when exceeded |
+| `max_entries_per_user` | `500` | Maximum events kept per save; the oldest are trimmed |
 | `sensitive_patterns` | Built-in set | List of `re.Pattern` objects for redaction. Replaces the built-in set |
 
 ### Turning it off {: #turning-it-off }
@@ -212,19 +214,20 @@ The `MemoryPlugin` is registered as part of `default_plugins()` when enabled. It
  2. (TracingPlugin)           — OpenTelemetry span enrichment
  3. (SafetyScreenPlugin)      — prompt-injection screening (default on)
  4. (AuthPlugin)              — verified identity → role
- 5. (PIIRedactionPlugin)      — credential redaction in tool results (default on)
- 6. AuditPlugin               — structured audit logs
- 7. ToolLedgerPlugin          — guarded-call ledger for transports
- 8. ProgressPlugin            — streaming progress
- 9. AutonomyPlugin            — L2/L3/L4 process autonomy
-10. GuardrailsPlugin          — RBAC (+ optional dry-run)
-11. ResiliencePlugin          — circuit breaker
-12. (Call/Delegation/Repeat budget plugins)
-13. MetricsPlugin             — Prometheus metrics
-14. (ActivityPlugin)          — session activity tracking
-15. (MemoryPlugin)            — cross-session memory persistence
-16. ToolOutputCapPlugin       — per-result and per-run output caps
-17. ErrorHandlerPlugin        — graceful error recovery
+ 5. (TokenBudgetPlugin)       — daily token budgets (when one is set)
+ 6. (PIIRedactionPlugin)      — credential redaction in tool results (default on)
+ 7. AuditPlugin               — structured audit logs
+ 8. ToolLedgerPlugin          — guarded-call ledger for transports
+ 9. ProgressPlugin            — streaming progress
+10. AutonomyPlugin            — L2/L3/L4 process autonomy
+11. GuardrailsPlugin          — RBAC (+ optional dry-run)
+12. ResiliencePlugin          — circuit breaker
+13. (Call/Delegation/Repeat budget plugins)
+14. MetricsPlugin             — Prometheus metrics
+15. (ActivityPlugin)          — session activity tracking
+16. (MemoryPlugin)            — cross-session memory persistence
+17. ToolOutputCapPlugin       — per-result and per-run output caps
+18. ErrorHandlerPlugin        — graceful error recovery
 ```
 
 ## Production Considerations

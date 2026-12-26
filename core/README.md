@@ -70,19 +70,20 @@ Order matters: ADK's tool callback chains stop at the first plugin that returns 
 | 2 | `TracingPlugin` | OpenTelemetry span enrichment. Only when tracing is enabled (`enable_tracing` / `OTEL_TRACING_ENABLED`) |
 | 3 | `SafetyScreenPlugin` | Blocks injected user messages, neutralizes injected text in tool results (default on) |
 | 4 | `AuthPlugin` | Applies the verified JWT role each turn. Only when `enable_auth=True` |
-| 5 | `PIIRedactionPlugin` | Redacts credentials in tool results, in place (default on) |
-| 6 | `AuditPlugin` | Structured audit logging for every tool invocation; before the gates so refused attempts are recorded |
-| 7 | `ToolLedgerPlugin` | Records guarded calls for a transport that armed a ledger (inert otherwise) |
-| 8 | `ProgressPlugin` | Streams tool-call progress for a transport that armed a sink (inert otherwise) |
-| 9 | `AutonomyPlugin` | L2/L3/L4 process autonomy. Always registered; inert with no configured level |
-| 10 | `GuardrailsPlugin` | RBAC (`authorize()`) + optional global `dry_run()` + `ensure_default_role()`. Per-tool confirmation is not here: `create_agent()` attaches `require_confirmation()` to each agent with a guarded tool |
-| 11 | `ResiliencePlugin` | Per-tool circuit breaker |
-| 12 | `CallBudgetPlugin`, `DelegationGuardPlugin`, `RepeatGuardPlugin` | Run budgets (each disabled by `0`) |
-| 13 | `MetricsPlugin` | Prometheus metrics (tool counts, latency, errors, circuit breaker state) |
-| 14 | `ActivityPlugin` | Records tool calls to session state for cross-agent visibility (when `enable_activity_tracking`) |
-| 15 | `MemoryPlugin` | Auto-saves sessions to long-term memory after the root agent completes (when `enable_memory`) |
-| 16 | `ToolOutputCapPlugin` | Per-result and per-run tool output caps; last among after-tool observers |
-| 17 | `ErrorHandlerPlugin` | Graceful error recovery for tool and model failures |
+| 5 | `TokenBudgetPlugin` | Daily token budgets. Only when `ORRERY_DAILY_TOKEN_BUDGET_PER_USER` or `ORRERY_DAILY_TOKEN_BUDGET` is set |
+| 6 | `PIIRedactionPlugin` | Redacts credentials in tool results, in place (default on) |
+| 7 | `AuditPlugin` | Structured audit logging for every tool invocation; before the gates so refused attempts are recorded |
+| 8 | `ToolLedgerPlugin` | Records guarded calls for a transport that armed a ledger (inert otherwise) |
+| 9 | `ProgressPlugin` | Streams tool-call progress for a transport that armed a sink (inert otherwise) |
+| 10 | `AutonomyPlugin` | L2/L3/L4 process autonomy. Always registered; inert with no configured level |
+| 11 | `GuardrailsPlugin` | RBAC (`authorize()`) + optional global `dry_run()` + `ensure_default_role()`. Per-tool confirmation is not here: `create_agent()` attaches `require_confirmation()` to each agent with a guarded tool |
+| 12 | `ResiliencePlugin` | Per-tool circuit breaker |
+| 13 | `CallBudgetPlugin`, `DelegationGuardPlugin`, `RepeatGuardPlugin` | Run budgets (each disabled by `0`) |
+| 14 | `MetricsPlugin` | Prometheus metrics (tool counts, latency, errors, circuit breaker state) |
+| 15 | `ActivityPlugin` | Records tool calls to session state for cross-agent visibility (when `enable_activity_tracking`) |
+| 16 | `MemoryPlugin` | Auto-saves sessions to long-term memory after the root agent completes (when `enable_memory`) |
+| 17 | `ToolOutputCapPlugin` | Per-result and per-run tool output caps; last among after-tool observers |
+| 18 | `ErrorHandlerPlugin` | Graceful error recovery for tool and model failures |
 
 Each plugin's ADK adapter lives in `orrery_core/plugins/<name>_plugin.py`; the
 mechanism it wraps lives under the matching aspect package (e.g.
@@ -114,6 +115,10 @@ Parameters:
 | `max_delegations_per_run` | `None` | `None` resolves from `ORRERY_MAX_DELEGATIONS_PER_RUN` (4) |
 | `max_identical_failures` | `None` | `None` resolves from `ORRERY_REPEAT_GUARD_MAX_FAILURES` (2) |
 | `max_run_tool_bytes` | `None` | `None` resolves from `ORRERY_MAX_RUN_TOOL_BYTES` (8 MiB) |
+| `daily_token_budget_per_user` | `None` | `None` resolves from `ORRERY_DAILY_TOKEN_BUDGET_PER_USER` (off) |
+| `daily_token_budget` | `None` | `None` resolves from `ORRERY_DAILY_TOKEN_BUDGET` (off) |
+| `token_budget_storage_uri` | `None` | `None` resolves from `ORRERY_RATE_LIMIT_STORAGE_URI` (per process) |
+| `token_ledger` | `None` | A `UsageLedger` to use instead of the process-wide one |
 
 ### Individual plugins
 
@@ -458,7 +463,9 @@ from orrery_core import set_user_role
 
 initial_state = {}
 set_user_role(initial_state, "admin")
-session = session_service.create_session(state=initial_state, ...)
+session = await session_service.create_session(
+    app_name="my_agent", user_id="alice", state=initial_state
+)
 ```
 
 Invalid role values default to `viewer`. The `GuardrailsPlugin` calls `ensure_default_role()` via `before_agent_callback` to prevent privilege escalation from untrusted session state.
@@ -493,7 +500,7 @@ The underlying `logging.Formatter` that produces JSON output. Can be used standa
 
 ### `AuditPlugin`
 
-Emits a structured audit entry for every tool invocation via the `AuditPlugin`. Each entry includes agent name, tool name, arguments, result, user ID, and session ID.
+Emits a structured audit entry for every tool invocation via the `AuditPlugin`. Each entry includes agent name, tool name, arguments, result status and size (`ORRERY_AUDIT_RESPONSES=full` keeps small results), user ID, and session ID.
 
 Sensitive arguments (containing `password`, `secret`, `token`, `api_key`, `credential`) are automatically redacted to `***`.
 
@@ -526,7 +533,7 @@ class KafkaConfig(AgentConfig):
 config = load_config(KafkaConfig, __file__)
 print(config.kafka_bootstrap_servers)
 print(config.model_provider)  # "gemini", "anthropic", "openai", etc.
-print(config.model_name)  # "gemini-3.6-flash", "anthropic/claude-sonnet-4-20250514", etc.
+print(config.model_name)  # "gemini-3.6-flash", "anthropic/claude-sonnet-5-6", etc.
 ```
 
 Base fields (inherited by all configs):

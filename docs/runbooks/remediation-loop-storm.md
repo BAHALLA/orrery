@@ -64,16 +64,18 @@ in one sweep is the cap working; thirty means the sweep is being re-run.
 kubectl -n $NS get cronjob,job -o wide | grep -i triage
 ```
 
-**Is anything being blocked or paused?** These strings are the gate working:
+**Is anything being blocked or paused?** These statuses are the gate working:
 
 ```bash
 kubectl -n $NS logs -l app.kubernetes.io/name=orrery-assistant --tail=1000 \
-  | jq -r 'select(.message | test("BLOCKED|AWAITING_CONFIRMATION"))' | tail -20
+  | jq -c 'select(.status=="BLOCKED" or .status=="AWAITING_CONFIRMATION" or .status=="confirmation_required" or .status=="access_denied")' | tail -20
 ```
 
-`AWAITING_CONFIRMATION` means the action paused for approval — correct
+`confirmation_required` (the actor's usual answer) or `AWAITING_CONFIRMATION`
+means the action paused for approval — correct
 behaviour for an unattended run, and the sweep should end there rather than
-proceed. `BLOCKED` means autonomy refused it outright.
+proceed. `BLOCKED` means autonomy refused it outright, and
+`access_denied` that the role did.
 
 **What autonomy level is the sweep running at?**
 

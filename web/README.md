@@ -10,7 +10,7 @@ same JWT auth as the API. `make test` (Python) never touches Node.
 
 Built with **React + Vite + TypeScript** and styled with **Tailwind CSS v4**
 (`@tailwindcss/vite`) + `@tailwindcss/typography` for rendered markdown. Dark
-mode follows the OS (`prefers-color-scheme`); there is no manual toggle.
+mode follows the OS by default; the sidebar has a light / system / dark switch.
 
 The UI is an app shell: a **left sidebar** (brand, New chat, Run triage,
 conversation history, identity), a **chat column** in the middle, and a

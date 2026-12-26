@@ -206,7 +206,9 @@ says. To approve an action an agent raised for you, use the console or:
 
 ```bash
 curl -X POST https://orrery.example.com/confirmations/<action_id>/decision \
-  -H "Authorization: Bearer $YOUR_TOKEN" -d '{"decision": "approve"}'
+  -H "Authorization: Bearer $YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"decision": "approve"}'
 ```
 
 Approve works only for your own action (anything else is a 404, the same as an

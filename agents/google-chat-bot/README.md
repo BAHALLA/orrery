@@ -61,7 +61,7 @@ In-cluster deployment uses the Helm chart's `pubsubWorker.enabled: true`.
 
 ### Async Response Mode
 
-Google Chat enforces a ~30 s synchronous budget. The bot returns `200 OK` immediately with a "Working..." card, continues the agent run in the background, and posts the final reply via the Chat REST API. Enabled by default (`GOOGLE_CHAT_ASYNC_RESPONSE=true`).
+Google Chat enforces a ~30 s synchronous budget. The bot returns `200 OK` immediately with a "Investigating…" card, continues the agent run in the background, and posts the final reply via the Chat REST API. Enabled by default (`GOOGLE_CHAT_ASYNC_RESPONSE=true`).
 
 ### Confirmation Cards
 

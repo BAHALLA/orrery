@@ -74,7 +74,7 @@ class AgentConfig(BaseSettings):
     #
     # Examples:
     #   MODEL_PROVIDER=gemini     MODEL_NAME=gemini-2.5-pro
-    #   MODEL_PROVIDER=anthropic  MODEL_NAME=anthropic/claude-sonnet-4-20250514
+    #   MODEL_PROVIDER=anthropic  MODEL_NAME=anthropic/claude-sonnet-5-6
     #   MODEL_PROVIDER=openai     MODEL_NAME=openai/gpt-4o
     #   MODEL_PROVIDER=ollama     MODEL_NAME=ollama/llama3
     model_provider: str = "gemini"
