@@ -10,14 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.20.1] - 2026-12-26
 
 **A patched image and ADK 2.14.** Nothing to do when upgrading. `orrery-core` now needs
-`google-adk` 2.14.1 or later, which matters if you install your own specialists next to it.
+`google-adk` 2.14.1 and `litellm` 1.112.1 or later, which matters if you install your own
+specialists next to it.
 
 ### Security
 
 - The image's Docker CLI is 29.10.2 (Go 1.27.5). The previous one carried four HIGH Go
   standard library CVEs: CVE-2026-97044, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053.
 - Updated dependencies with known vulnerabilities: OpenTelemetry, filelock and sqlparse in
-  the image; Vite, cross-spawn, postcss-selector-parser and semver in the console's build.
+  the image; Vite, cross-spawn, minimatch, parse5, postcss-selector-parser and semver in the
+  console's build and test tooling, which the image doesn't ship.
 - A specialist's own run is never saved to long-term memory. ADK 2.14 hands it the app's
   memory service, which would have let an agent acting for a user write into that user's
   recalled memory. 0.20.0's image has ADK 2.13 and isn't affected; an install of 0.20.0 that
