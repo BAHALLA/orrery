@@ -54,11 +54,20 @@ export function stubReactFlowDom(): void {
 
 /** A wide screen: `useMediaQuery` answers true, so the palette shows and the canvas edits. */
 export function stubWideScreen(): void {
+  stubScreen(true);
+}
+
+/** Below every breakpoint. jsdom 31 has `matchMedia`, at 1024px: wide. */
+export function stubNarrowScreen(): void {
+  stubScreen(false);
+}
+
+function stubScreen(wide: boolean): void {
   vi.stubGlobal(
     "matchMedia",
     (query: string) =>
       ({
-        matches: query.includes("min-width"),
+        matches: wide && query.includes("min-width"),
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},

@@ -74,6 +74,15 @@ _DEFAULT_PATTERNS: list[re.Pattern[str]] = [pattern for pattern, _triggers in SE
 _REDACTED = REDACTED
 
 
+def _is_machine_turn(session_id: str | None) -> bool:
+    """Whether a save belongs to a non-human principal's conversation.
+
+    The turn's own conversation counts as well as the session being saved: a
+    specialist's nested session has a random id that says nothing about who asked.
+    """
+    return is_machine_session(session_id) or is_machine_session(current_conversation_session())
+
+
 # ── Secure wrapper ───────────────────────────────────────────────────
 
 
@@ -151,7 +160,7 @@ class SecureMemoryService(BaseMemoryService):
         """Redact, trim, then delegate to the inner service."""
         if not session.events:
             return
-        if is_machine_session(session.id):
+        if _is_machine_turn(session.id):
             # Memory is keyed by the user, which an agent acting for them
             # shares. Its turns are model output, possibly steered by whatever
             # it read; stored, they would come back as the user's own history.
@@ -184,7 +193,7 @@ class SecureMemoryService(BaseMemoryService):
         custom_metadata: Mapping[str, Any] | None = None,
     ) -> None:
         """Redact events then delegate to the inner service."""
-        if is_machine_session(session_id):
+        if _is_machine_turn(session_id):
             return
         redacted = self._redact_events(events)
         trimmed = self._trim_events(redacted)

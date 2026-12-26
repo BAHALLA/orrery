@@ -646,6 +646,22 @@ def test_a_task_that_really_ended_badly_is_still_an_error(serve_asgi, writer_mod
     assert classify_tool_outcome(result) is ToolOutcome.FAILURE
 
 
+def test_a_failed_task_keeps_the_reason_the_remote_gave(serve_asgi, writer_module):
+    async def end(updater):
+        from a2a.types import Part
+
+        await updater.failed(updater.new_agent_message([Part(text="the index is read-only")]))
+
+    url = serve_asgi(
+        factory=lambda base: writer_module.build_app(base, _writer_ending(writer_module, end))
+    )
+    result = _call(GuardedRemoteA2aTool(_entry(url), "draft", cards=RemoteCards()))
+
+    assert result["status"] == "error"
+    assert result["error_type"] == "remote_task_failed"
+    assert result["reply"] == "the index is read-only"
+
+
 def _asking_writer(
     writer_module, *, asks: int, seen: list[tuple[str, str]], question: str = "Which release?"
 ):

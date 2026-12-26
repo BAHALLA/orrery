@@ -72,7 +72,7 @@ function isBody(): boolean {
 }
 
 /**
- * Whether a media query matches, live. Without `matchMedia` (jsdom, very old
+ * Whether a media query matches, live. Without `matchMedia` (very old
  * browsers) it answers false — the narrow layout, where the drawers overlay.
  */
 export function useMediaQuery(query: string): boolean {

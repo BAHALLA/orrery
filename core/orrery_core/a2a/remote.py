@@ -1029,8 +1029,10 @@ class GuardedRemoteA2aTool(BaseTool):
         # ADK also reports a reply stopping on an unfinished task as an error ("stream
         # ended before task X reached a terminal state"). The remote did say it is
         # working, and only one reply comes back here (streaming=False), so an
-        # error that follows it is no evidence the task failed.
-        if error is not None and task_state not in _STILL_RUNNING_STATES:
+        # error that follows it is no evidence the task failed. Since 2.14 ADK also
+        # stamps an error on a task the remote itself ended as failed: that is the
+        # remote's answer, reported below as such, not a fault in reaching it.
+        if error is not None and task_state not in _STILL_RUNNING_STATES | {"failed"}:
             return {**self._error("remote_error", _short(error)), **base}
         if len(parts) > self.entry.max_parts:
             return {
