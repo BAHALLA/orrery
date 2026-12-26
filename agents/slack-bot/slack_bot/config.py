@@ -25,8 +25,9 @@ def load_bot_env() -> None:
     """
     for name, value in dotenv_values(".env").items():
         if name.upper().startswith("SLACK_"):
-            # Settings ignore case, the environment doesn't: one spelling, so
-            # the root file can't add a second one that wins.
+            # Settings ignore case, the environment doesn't: use the documented
+            # spelling, so the root file's line doesn't add a second one that
+            # wins. (A lowercase name in the root file still would.)
             os.environ.setdefault(name.upper(), value or "")
         elif value:
             os.environ.setdefault(name, value)
