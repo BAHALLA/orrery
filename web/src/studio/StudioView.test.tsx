@@ -242,6 +242,24 @@ describe("Studio canvas", () => {
   });
 });
 
+describe("Studio selection", () => {
+  it("moves to the node picked, before or after the selected one", async () => {
+    stubWideScreen();
+    stubStudio();
+    const user = userEvent.setup();
+    render(<StudioView token="t" />);
+    await loadDemo(user);
+
+    for (const id of ["writer", "research", "critic", "research"]) {
+      node(new RegExp(`^LLM agent ${id}`)).focus();
+      await user.keyboard("{Enter}");
+      expect(await screen.findByRole("heading", { name: id })).toBeInTheDocument();
+    }
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("heading", { name: "research" })).not.toBeInTheDocument();
+  });
+});
+
 describe("Studio layout", () => {
   it("folds the panel away for the canvas, remembers it, and opens it again on a pick", async () => {
     stubWideScreen();
