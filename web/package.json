@@ -57,6 +57,6 @@
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^7.1.8"
     },
-    "minimatch": "^11.0.22"
+    "minimatch": "^11.0.31"
   }
 }
